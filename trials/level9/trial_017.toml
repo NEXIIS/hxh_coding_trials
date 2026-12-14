@@ -1,0 +1,31 @@
+[metadata]
+trial_num = 17
+title = "Trial 17: The Password Vault"
+trial_type = "conditionals"
+level = 9
+
+[narrative]
+text = """Read a password. Print exactly "Strong" if it's at least 8 characters long AND contains at least one digit (0-9); otherwise print exactly "Weak"."""
+
+[lesson]
+python = "Combine two conditions with and -- both have to be true for the whole thing to be true: if len(pw) >= 8 and has_digit: .... To check for a digit, loop through characters and compare against the range '0' to '9', the same comparison operators you already know:\nhas_digit = False\nfor c in pw:\n    if '0' <= c <= '9':\n        has_digit = True"
+c = "Combine two conditions with && (not a single &) -- both must be true: if (len >= 8 && has_digit) { ... }. Check for a digit character the same way you'd compare any char:\nint has_digit = 0;\nfor (int i = 0; i < strlen(pw); i++) {\n    if (pw[i] >= '0' && pw[i] <= '9') has_digit = 1;\n}"
+java = "Combine two conditions with && -- both must be true: if (len >= 8 && hasDigit) { ... }. Check for a digit the same way you'd compare any char:\nboolean hasDigit = false;\nfor (int i = 0; i < pw.length(); i++) {\n    char c = pw.charAt(i);\n    if (c >= '0' && c <= '9') hasDigit = true;\n}"
+
+[[cases]]
+stdin = "hunter123\n"
+expected = "Strong"
+[[cases]]
+stdin = "short1\n"
+expected = "Weak"
+[[cases]]
+stdin = "nodigitshere\n"
+expected = "Weak"
+[[cases]]
+stdin = "abcd1234\n"
+expected = "Strong"
+
+[validation_hints]
+python = "pw = input().strip(); has_digit = any('0' <= c <= '9' for c in pw); print(\"Strong\" if len(pw) >= 8 and has_digit else \"Weak\")"
+c = "char pw[100]; scanf(\"%s\", pw); int has_digit=0; for(int i=0;i<strlen(pw);i++) if(pw[i]>='0'&&pw[i]<='9') has_digit=1; printf(strlen(pw)>=8&&has_digit ? \"Strong\\n\" : \"Weak\\n\");"
+java = "String pw = sc.next(); boolean hasDigit = false; for(int i=0;i<pw.length();i++) if(pw.charAt(i)>='0'&&pw.charAt(i)<='9') hasDigit=true; System.out.println(pw.length()>=8 && hasDigit ? \"Strong\" : \"Weak\");"

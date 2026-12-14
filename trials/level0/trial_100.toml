@@ -1,0 +1,22 @@
+[metadata]
+trial_num = 100
+title = "Trial 100: License Photo"
+trial_type = "output"
+level = 0
+
+[narrative]
+text = """Welcome to the Hunter Exam. First, you need your license photo. Print exactly: "HUNTER LICENSE ISSUED""""
+
+[lesson]
+python = 'Print text with print("...") -- whatever is in the quotes appears exactly. Example: print("HUNTER LICENSE ISSUED")'
+c = 'Print with printf("...\\n"); -- the \\n moves to a new line. Example: printf("HUNTER LICENSE ISSUED\\n");'
+java = 'Print with System.out.println("..."); -- it adds the newline automatically. Example: System.out.println("HUNTER LICENSE ISSUED");'
+
+[[cases]]
+stdin = ""
+expected = "HUNTER LICENSE ISSUED"
+
+[validation_hints]
+python = "Use print(\"...\") with quotes around the exact text"
+c = 'Use printf("...\\n"); with the text inside quotes and \\n for newline'
+java = 'Use System.out.println("..."); -- prints text and adds newline automatically'

@@ -1,0 +1,34 @@
+[metadata]
+trial_num = 5
+title = "Trial 5: The Examiner's Verdict"
+trial_type = "conditionals"
+level = 4
+
+[narrative]
+text = """Read a score from 0-100. Print exactly "Excellent" for 90 or above, "Pass" for 60 or above, or "Fail" otherwise."""
+
+[lesson]
+python = "Chain more than two branches with elif (short for 'else if'): if a: ... elif b: ... else: .... Python checks them top to bottom and stops at the first true one, so order matters when ranges overlap."
+c = "Chain branches with else if: if (a) {...} else if (b) {...} else {...}. Checked top to bottom, same idea as Python's elif -- put the most specific condition first."
+java = "Same as C: if (a) {...} else if (b) {...} else {...}, checked top to bottom."
+
+[[cases]]
+stdin = "95\n"
+expected = "Excellent"
+[[cases]]
+stdin = "75\n"
+expected = "Pass"
+[[cases]]
+stdin = "40\n"
+expected = "Fail"
+[[cases]]
+stdin = "90\n"
+expected = "Excellent"
+[[cases]]
+stdin = "60\n"
+expected = "Pass"
+
+[validation_hints]
+python = "Read n = int(input()); use if n >= 90: print(\"Excellent\") elif n >= 60: print(\"Pass\") else: print(\"Fail\")"
+c = "Read with scanf(\"%d\", &n); use if (n >= 90) { printf(\"Excellent\\n\"); } else if (n >= 60) { printf(\"Pass\\n\"); } else { printf(\"Fail\\n\"); }"
+java = "Read with int n = sc.nextInt(); use if (n >= 90) { System.out.println(\"Excellent\"); } else if (n >= 60) { System.out.println(\"Pass\"); } else { System.out.println(\"Fail\"); }"

@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 9
+title = "Trial 9: The Reusable Ledger"
+trial_type = "functions"
+level = 6
+
+[narrative]
+text = """Same total as Trial 6 -- sum every whole number from 1 to n -- but this time the loop lives inside a function that returns the answer, instead of printing it directly. Read n, call your function, then print exactly "Total: " followed by what it returned."""
+
+[lesson]
+python = "A function's body can contain a loop just like anywhere else. The difference from Trial 6: instead of print()-ing the running total inside the loop, return it after the loop finishes.\ndef sum_to(n):\n    total = 0\n    for i in range(1, n + 1):\n        total += i\n    return total\n-- then print(sum_to(5)) does the printing separately, outside the function."
+c = "Same shape as Trial 6's loop, moved inside a function that returns instead of printing:\nint sum_to(int n) {\n    int total = 0;\n    for (int i = 1; i <= n; i++) {\n        total += i;\n    }\n    return total;\n}\nThen printf(\"%d\", sum_to(5)); does the printing separately."
+java = "Same pattern:\npublic static int sumTo(int n) {\n    int total = 0;\n    for (int i = 1; i <= n; i++) {\n        total += i;\n    }\n    return total;\n}\nThen System.out.println(sumTo(5)); prints separately from the calculation."
+
+[[cases]]
+stdin = "5\n"
+expected = "Total: 15"
+[[cases]]
+stdin = "1\n"
+expected = "Total: 1"
+[[cases]]
+stdin = "10\n"
+expected = "Total: 55"
+
+[validation_hints]
+python = "def sum_to(n): total=0; for i in range(1,n+1): total+=i; return total; print(\"Total:\", sum_to(n))"
+c = "int sum_to(int n) { int total=0; for(int i=1;i<=n;i++) total+=i; return total; } printf(\"Total: %d\\n\", sum_to(n));"
+java = "static int sumTo(int n) { int total=0; for(int i=1;i<=n;i++) total+=i; return total; } System.out.println(\"Total: \" + sumTo(n));"

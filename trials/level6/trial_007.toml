@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 7
+title = "Trial 7: The Apprentice's Formula"
+trial_type = "functions"
+level = 6
+
+[narrative]
+text = """A real function this time, not just a loop. Read a number, define a function that returns its square, call your function with the number you read, and print exactly "Square: " followed by the result."""
+
+[lesson]
+python = "def name(param): starts a function; the indented block below it is the body, and return value sends a value back out (unlike print, which only displays something -- return actually hands the value to whatever called it). Example:\ndef double(x):\n    return x * 2\nprint(double(5))\n-- prints 10. A function does nothing until you call it by name with parentheses: double(5)."
+c = "return_type name(param_type param) { ... } defines a function; return sends a value back. C needs the type of everything up front. Example:\nint triple(int x) {\n    return x * 3;\n}\nThen call it like any other expression: printf(\"%d\", triple(5)); prints 15. Parameters are passed by value -- the function gets its own copy, not the caller's actual variable."
+java = "modifiers return_type name(param_type param) { ... } defines a method. Since you're calling it from main, which is static, your method needs static too. Example:\npublic static int triple(int x) {\n    return x * 3;\n}\nThen call it: System.out.println(triple(5)); prints 15."
+
+[[cases]]
+stdin = "7\n"
+expected = "Square: 49"
+[[cases]]
+stdin = "0\n"
+expected = "Square: 0"
+[[cases]]
+stdin = "-4\n"
+expected = "Square: 16"
+
+[validation_hints]
+python = "def square(x): return x * x; read n = int(input()); print(\"Square:\", square(n))"
+c = "int square(int x) { return x * x; } read scanf(\"%d\", &n); printf(\"Square: %d\\n\", square(n));"
+java = "static int square(int x) { return x * x; } read int n = sc.nextInt(); System.out.println(\"Square: \" + square(n));"

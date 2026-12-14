@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 3
+title = "Trial 3: Numbers Test"
+trial_type = "input"
+level = 3
+
+[narrative]
+text = """The proctor slides a number under the door. Read it, double it, and print exactly "Double: " followed by the result -- for an input of 5, that's "Double: 10"."""
+
+[lesson]
+python = "input() reads a line of text the user types and returns it as a string, even if they typed a number. To use it as a number, wrap it: int(input()). Nothing after it runs until they press Enter."
+c = 'scanf("%d", &n) reads a whole number the user types and stores it in the variable n. The & before n is required -- it tells scanf the memory address to write into, not a value.'
+java = "Scanner reads input: first create one with Scanner sc = new Scanner(System.in);, then call sc.nextInt() to read a whole number. This needs import java.util.Scanner; at the top of the file -- already there in the starter."
+
+[[cases]]
+stdin = "5\n"
+expected = "Double: 10"
+[[cases]]
+stdin = "0\n"
+expected = "Double: 0"
+[[cases]]
+stdin = "-3\n"
+expected = "Double: -6"
+
+[validation_hints]
+python = "Read with n = int(input()), compute result, print with print(\"Double:\", result)"
+c = "Read with scanf(\"%d\", &n); compute; print with printf(\"Double: %d\\n\", result);"
+java = "Read with int n = sc.nextInt(); compute; print with System.out.println(\"Double: \" + result);"

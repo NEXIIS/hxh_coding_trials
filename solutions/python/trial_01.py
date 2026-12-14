@@ -1,0 +1,1 @@
+print("Hunter Exam: Applicant Accepted")

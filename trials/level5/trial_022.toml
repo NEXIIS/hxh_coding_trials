@@ -1,0 +1,31 @@
+[metadata]
+trial_num = 22
+title = "Trial 22: Skipping the Unfit"
+trial_type = "loops"
+level = 5
+
+[narrative]
+text = """Read 6 numbers, one per line. Add up only the ones that are multiples of 3, skipping the rest without stopping the count early, then print exactly "Sum: " followed by the total."""
+
+[lesson]
+python = "continue jumps straight back to the top of the loop for the next pass, skipping whatever's left in the current one -- already confirmed in our Python notes: it moves on to the next iteration without exiting the loop, unlike break. Use it to skip values that don't qualify, without wrapping the rest of the loop body in an if/else:\ntotal = 0\nfor i in range(6):\n    n = int(input())\n    if n % 3 != 0:\n        continue\n    total += n\nprint(f\"Sum: {total}\")"
+c = "continue skips straight to the end of the current loop pass and re-checks the loop's condition -- confirmed directly from cppreference: it causes \"the remaining portion of the enclosing loop body to be skipped,\" affecting only the one loop it's directly inside when loops are nested. Use it the same way as Python, skipping non-qualifying values inline:\nint total = 0;\nfor (int i = 0; i < 6; i++) {\n    int n;\n    scanf(\"%d\", &n);\n    if (n % 3 != 0) continue;\n    total += n;\n}\nprintf(\"Sum: %d\\n\", total);"
+java = "continue works the same way -- confirmed directly from Oracle's tutorial: the unlabeled form \"skips to the end of the innermost loop's body\" and re-checks the loop's condition. Same use as Python and C, skipping non-qualifying values inline:\nint total = 0;\nfor (int i = 0; i < 6; i++) {\n    int n = sc.nextInt();\n    if (n % 3 != 0) continue;\n    total += n;\n}\nSystem.out.println(\"Sum: \" + total);"
+
+[[cases]]
+stdin = "1\n2\n3\n4\n5\n6\n"
+expected = "Sum: 9"
+[[cases]]
+stdin = "3\n6\n9\n12\n15\n18\n"
+expected = "Sum: 63"
+[[cases]]
+stdin = "1\n2\n4\n5\n7\n8\n"
+expected = "Sum: 0"
+[[cases]]
+stdin = "-6\n1\n2\n4\n5\n7\n"
+expected = "Sum: -6"
+
+[validation_hints]
+python = "Read 6 numbers in loop; if n % 3 != 0: continue; total += n; print(\"Sum:\", total)"
+c = "Loop 6 times: scanf(\"%d\", &n); if (n % 3 != 0) continue; total += n; printf(\"Sum: %d\\n\", total);"
+java = "Loop 6 times: int n = sc.nextInt(); if (n % 3 != 0) continue; total += n; System.out.println(\"Sum: \" + total);"

@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 18
+title = "Trial 18: Counting the Passing Grades"
+trial_type = "conditionals"
+level = 9
+
+[narrative]
+text = """Read 5 numbers into a list. Define a function that takes the list and returns how many of them are even. Call it, then print exactly "Even count: " followed by the result."""
+
+[lesson]
+python = "Everything here is review, combined: loop through the list, use % to test evenness (Trial 4), keep a running count (Trial 6/9's accumulator, just counting instead of summing), wrapped in a function (Trial 7-9, 12):\ndef count_evens(nums):\n    count = 0\n    for n in nums:\n        if n % 2 == 0:\n            count += 1\n    return count"
+c = "Same combination as always -- loop, %, running count, wrapped in a function that takes the array and its count:\nint count_evens(int nums[], int count) {\n    int total = 0;\n    for (int i = 0; i < count; i++) {\n        if (nums[i] % 2 == 0) total++;\n    }\n    return total;\n}"
+java = "Same combination as always -- loop, %, running count, wrapped in a method:\npublic static int countEvens(int[] nums) {\n    int total = 0;\n    for (int n : nums) {\n        if (n % 2 == 0) total++;\n    }\n    return total;\n}"
+
+[[cases]]
+stdin = "1\n2\n3\n4\n5\n"
+expected = "Even count: 2"
+[[cases]]
+stdin = "2\n4\n6\n8\n10\n"
+expected = "Even count: 5"
+[[cases]]
+stdin = "1\n3\n5\n7\n9\n"
+expected = "Even count: 0"
+
+[validation_hints]
+python = "def count_evens(nums): return sum(1 for n in nums if n % 2 == 0); print(\"Even count:\", count_evens([int(input()) for _ in range(5)]))"
+c = "int count_evens(int nums[], int count) { int t=0; for(int i=0;i<count;i++) if(nums[i]%2==0) t++; return t; } int arr[5]; for(int i=0;i<5;i++) scanf(\"%d\", &arr[i]); printf(\"Even count: %d\\n\", count_evens(arr,5));"
+java = "static int countEvens(int[] nums) { int t=0; for(int n:nums) if(n%2==0) t++; return t; } int[] arr=new int[5]; for(int i=0;i<5;i++) arr[i]=sc.nextInt(); System.out.println(\"Even count: \" + countEvens(arr));"

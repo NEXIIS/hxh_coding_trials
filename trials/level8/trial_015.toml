@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 15
+title = "Trial 15: Counting the Nen Aura"
+trial_type = "strings"
+level = 8
+
+[narrative]
+text = """Read a word and then a single character. Define a function that takes the word and the character and returns how many times that character appears in the word (case-sensitive). Call it, then print exactly "Count: " followed by the result."""
+
+[lesson]
+python = "You can loop over a string one character at a time, the same way you loop over a list:\ndef count_char(word, ch):\n    total = 0\n    for c in word:\n        if c == ch:\n            total += 1\n    return total"
+c = "Loop using strlen(word) for the count, indexing the char array like any other array:\nint count_char(char word[], char ch) {\n    int total = 0;\n    for (int i = 0; i < strlen(word); i++) {\n        if (word[i] == ch) total++;\n    }\n    return total;\n}\n(A single character in C is its own type, char -- compared with == directly, unlike whole strings.)"
+java = "Loop using .length() for the count, and charAt(i) to read one character at a time:\npublic static int countChar(String word, char ch) {\n    int total = 0;\n    for (int i = 0; i < word.length(); i++) {\n        if (word.charAt(i) == ch) total++;\n    }\n    return total;\n}\n(A single char compares fine with == in Java -- this trap is specifically about String vs String.)"
+
+[[cases]]
+stdin = "Killua\nl\n"
+expected = "Count: 2"
+[[cases]]
+stdin = "Gon\nz\n"
+expected = "Count: 0"
+[[cases]]
+stdin = "Kurapika\na\n"
+expected = "Count: 2"
+
+[validation_hints]
+python = "def count_char(word, ch): return sum(1 for c in word if c == ch); print(\"Count:\", count_char(input().strip(), input().strip()))"
+c = "int count_char(char word[], char ch) { int total=0; for(int i=0;i<strlen(word);i++) if(word[i]==ch) total++; return total; } char word[100], ch; scanf(\"%s %c\", word, &ch); printf(\"Count: %d\\n\", count_char(word, ch));"
+java = "static int countChar(String w, char ch) { int t=0; for(int i=0;i<w.length();i++) if(w.charAt(i)==ch) t++; return t; } String w = sc.next(); char ch = sc.next().charAt(0); System.out.println(\"Count: \" + countChar(w, ch));"

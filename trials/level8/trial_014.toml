@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 14
+title = "Trial 14: The Impostor Test"
+trial_type = "strings"
+level = 8
+
+[narrative]
+text = """Read two words. Print exactly "Match" if they're identical (same letters, same case), or "No Match" otherwise."""
+
+[lesson]
+python = "== compares string content directly and correctly in Python -- \"Gon\" == \"Gon\" is simply True. Nothing special to watch for here."
+c = "You cannot use == on C strings -- they're arrays, and == would compare their memory addresses, which are always different even for identical text. Use strcmp(s1, s2) == 0 to check content equality (strcmp returns 0 specifically when they match, not 1 or true -- that trips people up too)."
+java = "This is the single most common Java string bug: == on Strings compares whether they're the same object, not whether they have the same text. Two separate Scanner reads are never the same object even with identical content, so == will reliably say they don't match even when they do. Use s1.equals(s2) instead."
+
+[[cases]]
+stdin = "Killua\nKillua\n"
+expected = "Match"
+[[cases]]
+stdin = "Gon\nKillua\n"
+expected = "No Match"
+[[cases]]
+stdin = "hisoka\nHisoka\n"
+expected = "No Match"
+
+[validation_hints]
+python = "s1 = input().strip(); s2 = input().strip(); print(\"Match\" if s1 == s2 else \"No Match\")"
+c = "char s1[100], s2[100]; scanf(\"%s %s\", s1, s2); printf(strcmp(s1,s2)==0 ? \"Match\\n\" : \"No Match\\n\");"
+java = "String s1 = sc.next(), s2 = sc.next(); System.out.println(s1.equals(s2) ? \"Match\" : \"No Match\");"

@@ -1,0 +1,31 @@
+[metadata]
+trial_num = 20
+title = "Trial 20: The Unknown Count"
+trial_type = "loops"
+level = 5
+
+[narrative]
+text = """The gate stays open until someone enters a 0 -- there's no telling in advance how many will come through. Read whole numbers, one per line, until you read a 0 (the 0 itself doesn't count). Print exactly "Count: " followed by how many numbers came in before it."""
+
+[lesson]
+python = "while condition: repeats the indented block for as long as the condition stays true -- checked again before every pass, unlike for, which is fixed to a known sequence ahead of time. Useful exactly when you don't know the count in advance. Read one value, then keep reading and reacting inside the loop itself:\ncount = 0\nn = int(input())\nwhile n != 0:\n    count += 1\n    n = int(input())\n-- the second input() at the bottom of the loop body is what lets a new value get tested each pass; forgetting it loops forever on the first number."
+c = "while (condition) { ... } checks the condition before each pass and keeps going as long as it holds -- confirmed directly from the C reference: it runs \"repeatedly until the expression becomes equal to zero,\" testing before each iteration. Same read-react-read-again shape as Python:\nint count = 0;\nint n;\nscanf(\"%d\", &n);\nwhile (n != 0) {\n    count++;\n    scanf(\"%d\", &n);\n}"
+java = "while (condition) { ... } works the same way -- confirmed directly from Oracle's tutorial, whose own example counts up while a condition holds, testing it before every pass. Read, react, read again:\nint count = 0;\nint n = sc.nextInt();\nwhile (n != 0) {\n    count++;\n    n = sc.nextInt();\n}"
+
+[[cases]]
+stdin = "5\n3\n8\n0\n"
+expected = "Count: 3"
+[[cases]]
+stdin = "0\n"
+expected = "Count: 0"
+[[cases]]
+stdin = "-7\n0\n"
+expected = "Count: 1"
+[[cases]]
+stdin = "1\n2\n3\n4\n5\n0\n"
+expected = "Count: 5"
+
+[validation_hints]
+python = "Read first n = int(input()); count = 0; while n != 0: count += 1; n = int(input()); print(\"Count:\", count)"
+c = "Read first scanf(\"%d\", &n); int count = 0; while (n != 0) { count++; scanf(\"%d\", &n); } printf(\"Count: %d\\n\", count);"
+java = "Read first int n = sc.nextInt(); int count = 0; while (n != 0) { count++; n = sc.nextInt(); } System.out.println(\"Count: \" + count);"

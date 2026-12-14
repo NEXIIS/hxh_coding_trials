@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 8
+title = "Trial 8: The Twin Coefficients"
+trial_type = "functions"
+level = 6
+
+[narrative]
+text = """Read two numbers. Define a function that takes two numbers and returns their product. Call it with the numbers you read, then print exactly "Product: " followed by the result."""
+
+[lesson]
+python = "A function can take more than one parameter, comma-separated:\ndef multiply(a, b):\n    return a * b\nCall it the same way, with both values: multiply(3, 4) -- returns 12. Each parameter is just a local name for whatever gets passed in."
+c = "Multiple parameters, each with its own type:\nint multiply(int a, int b) {\n    return a * b;\n}\nCall with both arguments in order: multiply(3, 4) -- the first argument fills a, the second fills b."
+java = "Same idea as C, Java-flavored:\npublic static int multiply(int a, int b) {\n    return a * b;\n}\nCalled the same way: multiply(3, 4)."
+
+[[cases]]
+stdin = "3\n4\n"
+expected = "Product: 12"
+[[cases]]
+stdin = "0\n5\n"
+expected = "Product: 0"
+[[cases]]
+stdin = "-2\n6\n"
+expected = "Product: -12"
+
+[validation_hints]
+python = "def multiply(a, b): return a * b; read a,b; print(\"Product:\", multiply(a,b))"
+c = "int multiply(int a, int b) { return a * b; } read a,b; printf(\"Product: %d\\n\", multiply(a,b));"
+java = "static int multiply(int a, int b) { return a * b; } read a,b; System.out.println(\"Product: \" + multiply(a,b));"

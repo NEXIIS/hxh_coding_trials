@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 12
+title = "Trial 12: The Strongest Contender"
+trial_type = "arrays"
+level = 7
+
+[narrative]
+text = """Read 5 numbers into a list/array. Define a function that takes the list and returns the largest value in it. Call it, then print exactly "Largest: " followed by the result."""
+
+[lesson]
+python = "Start by assuming the FIRST element is the largest, then compare against the rest -- don't start from 0, since every value could be negative (0 would wrongly 'win' every time).\ndef find_largest(nums):\n    largest = nums[0]\n    for x in nums:\n        if x > largest:\n            largest = x\n    return largest"
+c = "Same idea: start 'largest so far' at the array's first element, not 0 -- an all-negative array would make 0 falsely look biggest. A C array passed to a function needs its count passed alongside it separately (the function can't compute sizeof on it once it's a parameter):\nint find_largest(int nums[], int count) {\n    int largest = nums[0];\n    for (int i = 1; i < count; i++) {\n        if (nums[i] > largest) largest = nums[i];\n    }\n    return largest;\n}"
+java = "Same idea, Java-flavored -- start 'largest so far' at the array's first element, not 0, since an all-negative array would make 0 falsely look biggest:\npublic static int findLargest(int[] nums) {\n    int largest = nums[0];\n    for (int i = 1; i < nums.length; i++) {\n        if (nums[i] > largest) largest = nums[i];\n    }\n    return largest;\n}"
+
+[[cases]]
+stdin = "3\n7\n2\n9\n4\n"
+expected = "Largest: 9"
+[[cases]]
+stdin = "10\n10\n10\n10\n10\n"
+expected = "Largest: 10"
+[[cases]]
+stdin = "-5\n-1\n-8\n-3\n-9\n"
+expected = "Largest: -1"
+
+[validation_hints]
+python = "def find_largest(nums): largest=nums[0]; for x in nums: if x>largest: largest=x; return largest; print(\"Largest:\", find_largest(arr))"
+c = "int find_largest(int nums[], int count) { int largest=nums[0]; for(int i=1;i<count;i++) if(nums[i]>largest) largest=nums[i]; return largest; } printf(\"Largest: %d\\n\", find_largest(arr,5));"
+java = "static int findLargest(int[] nums) { int largest=nums[0]; for(int i=1;i<nums.length;i++) if(nums[i]>largest) largest=nums[i]; return largest; } System.out.println(\"Largest: \" + findLargest(arr));"

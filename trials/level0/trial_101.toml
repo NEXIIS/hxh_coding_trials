@@ -1,0 +1,22 @@
+[metadata]
+trial_num = 101
+title = "Trial 101: Nen Type"
+trial_type = "variables"
+level = 0
+
+[narrative]
+text = """Every Hunter has a Nen type. Declare your power level as a variable: power = 10. Then print exactly: "Nen Power: 10""""
+
+[lesson]
+python = "Store a number in a variable: power = 10. Print it with a label: print(\"Nen Power:\", power) -- Python adds the space after the colon."
+c = "Declare with a type: int power = 10; Print with printf: printf(\"Nen Power: %d\\n\", power); -- %d is the placeholder for an integer."
+java = "Declare with a type: int power = 10; Print by combining: System.out.println(\"Nen Power: \" + power); -- the + joins text and numbers."
+
+[[cases]]
+stdin = ""
+expected = "Nen Power: 10"
+
+[validation_hints]
+python = "Assign with = : name = value. Print with print(\"Label:\", variable)"
+c = "Declare with type: int name = value; Print with printf(\"Label: %d\\n\", name);"
+java = "Declare with type: int name = value; Print with System.out.println(\"Label: \" + name);"

@@ -1,0 +1,135 @@
+/** App initialization - loads all data from Python backend */
+
+import { store } from '../utils/state';
+import { callApi } from '../utils/api';
+import type { Trial, Level, ProgressSummary, Overview, CheckSetupResult } from '../types';
+
+export async function initializeApp(): Promise<void> {
+  store.setState({ loading: true, error: null });
+
+  try {
+    // Check if we have a stored auth token
+    const token = store.getState().authToken;
+
+    if (token) {
+      // Validate session and load user profile
+      const sessionResult = await callApi(
+        () => window.pywebview.api.validate_session(token),
+        { ok: false, error: 'API unavailable' }
+      );
+
+      if (sessionResult.ok) {
+        // Session valid - load user profile and DB-aware data
+        const userProfile = await callApi(
+          () => window.pywebview.api.get_user_profile(token),
+          { ok: false }
+        );
+
+        if (userProfile.ok && userProfile.user) {
+          store.setUser(userProfile.user);
+
+          // Load all DB-aware data in parallel
+          const [setup, trials, levels, progress, overview, notes, achievements] = await Promise.all([
+            callApi(() => window.pywebview.api.check_setup(), { python: false, c: false, java: false }),
+            callApi(() => window.pywebview.api.list_trials(), []),
+            callApi(() => window.pywebview.api.get_levels(), []),
+            callApi(() => window.pywebview.api.get_progress_db(token), null),
+            callApi(() => window.pywebview.api.get_overview_db(token), null),
+            callApi(() => window.pywebview.api.get_notes_db(token), { ok: true, notes: [] }),
+            callApi(() => window.pywebview.api.get_achievements_db(token, store.getState().selectedLang), { ok: true, achievements: [], xp: 0, rank: 'Applicant', current_streak: 0, longest_streak: 0 })
+          ]);
+
+          store.setState({
+            setup,
+            trials: trials as Trial[],
+            levels: levels as Level[],
+            progress: progress as ProgressSummary,
+            overview: overview as Overview,
+            notes: (notes as any).notes || [],
+            loading: false
+          });
+
+          // Auto-select first unlocked trial for default language
+          const state = store.getState();
+          if (state.selectedTrial === null && trials.length > 0) {
+            const sequence = levels.flatMap(l => l.trials);
+            const passedTrials = progress?.[state.selectedLang]?.passed_trials || [];
+            let firstUnlocked = sequence[0];
+            for (const t of sequence) {
+              if (!passedTrials.includes(t)) {
+                firstUnlocked = t;
+                break;
+              }
+            }
+            store.setSelectedTrial(firstUnlocked);
+            await loadTrialSolution(firstUnlocked, token);
+          }
+          return;
+        }
+      }
+
+      // Session invalid - clear token and show auth modal
+      store.setAuthToken(null);
+      store.setShowAuthModal(true);
+      store.setState({ loading: false });
+      return;
+    }
+
+    // No token - show auth modal
+    store.setShowAuthModal(true);
+    store.setState({ loading: false });
+
+  } catch (e) {
+    console.error('Initialization failed:', e);
+    store.setState({
+      loading: false,
+      error: 'Failed to initialize. Is the Python backend running?'
+    });
+  }
+}
+
+async function loadTrialSolution(trialNum: number, token?: string): Promise<void> {
+  const state = store.getState();
+
+  if (token) {
+    // Use DB-aware method
+    const response = await callApi(
+      () => window.pywebview.api.get_solution_db(token, state.selectedLang, trialNum),
+      { ok: false, error: 'API unavailable', lesson: '', locked: true }
+    );
+    if (response.ok) {
+      store.setState({
+        editorCode: response.code || '',
+        editorLesson: response.lesson || '',
+        trialLocked: response.locked || false
+      });
+    } else {
+      store.setState({
+        editorCode: '',
+        editorLesson: response.lesson || '',
+        trialLocked: true,
+        error: response.error || 'Failed to load trial'
+      });
+    }
+  } else {
+    // Use legacy file-based method
+    const response = await callApi(
+      () => window.pywebview.api.get_solution(state.selectedLang, trialNum),
+      { ok: false, error: 'API unavailable', lesson: '', locked: true }
+    );
+    if (response.ok) {
+      store.setState({
+        editorCode: response.code || '',
+        editorLesson: response.lesson || '',
+        trialLocked: response.locked || false
+      });
+    } else {
+      store.setState({
+        editorCode: '',
+        editorLesson: response.lesson || '',
+        trialLocked: true,
+        error: response.error || 'Failed to load trial'
+      });
+    }
+  }
+}

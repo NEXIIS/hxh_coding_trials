@@ -1,0 +1,164 @@
+/** Trial list grouped by level with lock states */
+
+import { useEffect, useState } from 'react';
+import { store } from '../utils/state';
+import { callApi } from '../utils/api';
+import { DESIGN_TOKENS } from '../animation/tokens';
+import type { Trial, Level, ProgressSummary } from '../types';
+
+export function TrialList(): JSX.Element {
+  const [trials, setTrials] = useState<Trial[]>(store.getState().trials);
+  const [levels, setLevels] = useState<Level[]>(store.getState().levels);
+  const [progress, setProgress] = useState<ProgressSummary | null>(store.getState().progress);
+  const [selectedLang, setSelectedLang] = useState(store.getState().selectedLang);
+  const [selectedTrial, setSelectedTrial] = useState(store.getState().selectedTrial);
+  const [authToken, setAuthToken] = useState(store.getState().authToken);
+
+  useEffect(() => {
+    const unsubscribe = store.subscribe(state => {
+      setTrials(state.trials);
+      setLevels(state.levels);
+      setProgress(state.progress);
+      setSelectedLang(state.selectedLang);
+      setSelectedTrial(state.selectedTrial);
+      setAuthToken(state.authToken);
+    });
+    return unsubscribe;
+  }, []);
+
+  if (!trials.length || !levels.length || !progress) {
+    return <ul id="trial-list" />;
+  }
+
+  const trialMap = new Map(trials.map(t => [t.num, t]));
+  const passedTrials = progress[selectedLang]?.passed_trials || [];
+
+  // Get unlocked trial for this language (highest passed + 1, or first)
+  const sequence = levels.flatMap(l => l.trials);
+  let unlockedTrial: number | null = sequence[0] || null;
+  for (const t of sequence) {
+    if (!passedTrials.includes(t)) {
+      unlockedTrial = t;
+      break;
+    }
+  }
+
+  // Map trial type to color
+  const typeColors: Record<string, string> = {
+    OUTPUT: DESIGN_TOKENS.colors.nenGold,
+    VARIABLES: DESIGN_TOKENS.colors.nenGreen,
+    INPUT: DESIGN_TOKENS.colors.nenBlue,
+    CONDITIONALS: DESIGN_TOKENS.colors.nenRed,
+    LOOPS: DESIGN_TOKENS.colors.nenPurple,
+    FUNCTIONS: DESIGN_TOKENS.colors.nenGold,
+    ARRAYS: DESIGN_TOKENS.colors.nenGreen,
+    STRINGS: DESIGN_TOKENS.colors.nenBlue,
+    CAPSTONE: DESIGN_TOKENS.colors.nenPurple,
+  };
+
+  return (
+    <ul id="trial-list">
+      {levels.map(level => {
+        const levelTrials = level.trials.map(num => trialMap.get(num)).filter(Boolean) as Trial[];
+        if (!levelTrials.length) return null;
+
+        // Check if level is current (has unlocked trial) or locked (all locked)
+        const levelHasUnlocked = levelTrials.some(t => t.num === unlockedTrial);
+        const levelAllLocked = levelTrials.every(t => t.num !== unlockedTrial && !passedTrials.includes(t.num));
+        const levelComplete = levelTrials.every(t => passedTrials.includes(t.num));
+
+        return (
+          <li key={level.level} className={`level-group ${levelHasUnlocked ? 'current-level' : ''} ${levelAllLocked ? 'locked-group' : ''}`}>
+            <div className="level-group-header">
+              <span>Level {level.level}: {level.name}</span>
+              {levelHasUnlocked && <span className="current-level-tag">CURRENT</span>}
+              {levelComplete && <span className="current-level-tag" style={{borderColor: '#6fae7a', color: '#6fae7a'}}><span>✓</span> COMPLETE</span>}
+            </div>
+            {levelTrials.map(trial => {
+              const isPassed = passedTrials.includes(trial.num);
+              const isSelected = selectedTrial === trial.num;
+              const isLocked = trial.num !== unlockedTrial && !isPassed;
+              const trialType = trial.trial_type?.toUpperCase() || 'UNKNOWN';
+              const typeColor = typeColors[trialType] || DESIGN_TOKENS.colors.muted;
+
+              return (
+                <button
+                  key={trial.num}
+                  className={`trial-item ${isSelected ? 'selected' : ''} ${isLocked ? 'locked' : ''}`}
+                  onClick={() => !isLocked && handleSelectTrial(trial.num)}
+                  disabled={isLocked}
+                >
+                  <span className="trial-info">
+                    <span className="trial-type-badge" style={{
+                      background: typeColor + '20',
+                      borderColor: typeColor,
+                      color: typeColor
+                    } as React.CSSProperties}>
+                      {trialType.slice(0, 3)}
+                    </span>
+                    <span>Trial {String(trial.num).padStart(2, '0')}: {trial.title}</span>
+                  </span>
+                  {isPassed && <span className="trial-check">✓</span>}
+                  {isLocked && <span className="trial-lock-icon">🔒</span>}
+                </button>
+              );
+            })}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function handleSelectTrial(trialNum: number) {
+  store.setSelectedTrial(trialNum);
+  // Load the solution for this trial
+  loadTrialSolution(trialNum);
+}
+
+async function loadTrialSolution(trialNum: number) {
+  const state = store.getState();
+  const token = state.authToken;
+
+  if (token) {
+    // Use DB-aware method for authenticated users
+    const response = await callApi(
+      () => window.pywebview.api.get_solution_db(token, state.selectedLang, trialNum),
+      { ok: false, error: 'API unavailable', lesson: '', locked: true }
+    );
+    if (response.ok) {
+      store.setState({
+        editorCode: response.code || '',
+        editorLesson: response.lesson || '',
+        trialLocked: response.locked || false
+      });
+    } else {
+      store.setState({
+        editorCode: '',
+        editorLesson: response.lesson || '',
+        trialLocked: true,
+        error: response.error || 'Failed to load trial'
+      });
+    }
+  } else {
+    // Use legacy file-based method
+    const response = await callApi(
+      () => window.pywebview.api.get_solution(state.selectedLang, trialNum),
+      { ok: false, error: 'API unavailable', lesson: '', locked: true }
+    );
+    if (response.ok) {
+      store.setState({
+        editorCode: response.code || '',
+        editorLesson: response.lesson || '',
+        trialLocked: response.locked || false
+      });
+    } else {
+      store.setState({
+        editorCode: '',
+        editorLesson: response.lesson || '',
+        trialLocked: true,
+        error: response.error || 'Failed to load trial'
+      });
+    }
+  }
+}

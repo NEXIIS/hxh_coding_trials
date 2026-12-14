@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 16
+title = "Trial 16: The Longest Name on the Roster"
+trial_type = "strings"
+level = 8
+
+[narrative]
+text = """Read 3 names. Define a function that takes the list of names and returns the longest one (by character count). Call it, then print exactly "Longest: " followed by that name."""
+
+[lesson]
+python = "Same pattern as Trial 12's max-finding, applied to string length instead of a number -- compare with len(), keep the longest so far:\ndef find_longest(names):\n    longest = names[0]\n    for name in names:\n        if len(name) > len(longest):\n            longest = name\n    return longest\n(Starting at names[0] rather than an empty string is still the right habit, even though an empty string happens to work here too -- lengths can't be negative, unlike Trial 12's numbers.)"
+c = "Same shape as Trial 12, comparing strlen() instead of raw numbers. Since C strings are just char arrays, an \"array of names\" is an array of arrays -- indexed the same way, just with an extra bracket:\nchar names[3][50]; // 3 names, up to 49 characters each\nComparing: strlen(names[i]) > strlen(names[longest_idx])"
+java = "Same pattern as Trial 12, comparing .length() instead of raw numbers:\npublic static String findLongest(String[] names) {\n    String longest = names[0];\n    for (String name : names) {\n        if (name.length() > longest.length()) {\n            longest = name;\n        }\n    }\n    return longest;\n}"
+
+[[cases]]
+stdin = "Gon\nKillua\nHisoka\n"
+expected = "Longest: Killua"
+[[cases]]
+stdin = "Leorio\nKurapika\nGon\n"
+expected = "Longest: Kurapika"
+[[cases]]
+stdin = "Ann\nBo\nCy\n"
+expected = "Longest: Ann"
+
+[validation_hints]
+python = "def find_longest(names): longest=names[0]; for n in names: if len(n)>len(longest): longest=n; return longest; print(\"Longest:\", find_longest([input().strip() for _ in range(3)]))"
+c = "int find_longest_idx(char names[][50]) { int idx=0; for(int i=1;i<3;i++) if(strlen(names[i])>strlen(names[idx])) idx=i; return idx; } char names[3][50]; for(int i=0;i<3;i++) scanf(\"%s\", names[i]); printf(\"Longest: %s\\n\", names[find_longest_idx(names)]);"
+java = "static String findLongest(String[] names) { String l=names[0]; for(String n:names) if(n.length()>l.length()) l=n; return l; } String[] names=new String[3]; for(int i=0;i<3;i++) names[i]=sc.next(); System.out.println(\"Longest: \" + findLongest(names));"

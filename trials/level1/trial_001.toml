@@ -1,0 +1,22 @@
+[metadata]
+trial_num = 1
+title = "Trial 1: Roll Call"
+trial_type = "output"
+level = 1
+
+[narrative]
+text = """The examiner calls your number. Print exactly this, word for word: "Hunter Exam: Applicant Accepted""""
+
+[lesson]
+python = 'To make Python display text, use print(...) with the text in quotes. Whatever is between the quotes shows up exactly as written. Example: print("Hello there") shows Hello there.'
+c = 'To display text in C, use printf(...) with the text in quotes, ending with \\n to move to a new line. Every statement in C ends with a semicolon. Example: printf("Hello there\\n");'
+java = 'To display text in Java, use System.out.println(...) with the text in quotes -- it moves to a new line automatically. Example: System.out.println("Hello there");'
+
+[[cases]]
+stdin = ""
+expected = "Hunter Exam: Applicant Accepted"
+
+[validation_hints]
+python = 'Use print("...") with quotes around the exact text'
+c = 'Use printf("...\\n"); with the text inside quotes and \\n for newline'
+java = 'Use System.out.println("..."); -- prints text and adds newline automatically'

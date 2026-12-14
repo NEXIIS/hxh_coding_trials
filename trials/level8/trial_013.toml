@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 13
+title = "Trial 13: Measuring the Name"
+trial_type = "strings"
+level = 8
+
+[narrative]
+text = """Read a single word (a name). Print exactly "Length: " followed by how many characters it has."""
+
+[lesson]
+python = "len(s) works on strings exactly like it works on lists -- it's the same function either way: len(\"Killua\") is 6."
+c = "C strings are just char arrays ending in a hidden null character -- there's no built-in string type. strlen(s) (from <string.h>) gives you the length up to that null character. Don't confuse it with sizeof: sizeof gives the array's total buffer size, not the actual word's length -- they usually aren't the same number."
+java = "String has a length() method -- with parentheses, since it's a method, not a field like arrays' .length. \"Killua\".length() is 6. Easy to get backwards precisely because arrays and Strings look so similar here but aren't."
+
+[[cases]]
+stdin = "Gon\n"
+expected = "Length: 3"
+[[cases]]
+stdin = "Killua\n"
+expected = "Length: 6"
+[[cases]]
+stdin = "Kurapika\n"
+expected = "Length: 8"
+
+[validation_hints]
+python = "s = input().strip(); print(\"Length:\", len(s))"
+c = "char s[100]; scanf(\"%s\", s); printf(\"Length: %d\\n\", strlen(s));"
+java = "String s = sc.next(); System.out.println(\"Length: \" + s.length());"

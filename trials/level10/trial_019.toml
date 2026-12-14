@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 19
+title = "Trial 19: The Final Exam"
+trial_type = "capstone"
+level = 10
+
+[narrative]
+text = """The last trial. Read 3 applicants: for each, read their name, then their score. An applicant passes with a score of 60 or above. Define a function that takes the scores and returns how many passed. Print each applicant as exactly "<name>: PASS" or "<name>: FAIL" (one per line, in the order you read them), then a final line, exactly: "Passed: <count>/3"."""
+
+[lesson]
+python = "Nothing new here -- this is every prior level in one program. Read name+score pairs into two lists (Trial 10), loop and print PASS/FAIL per applicant (Trial 4), and separately hand just the scores to a function that counts how many are >= 60 (Trial 6, 9, 18's pattern) for the final summary line. Build it piece by piece -- read all the input first, then handle the printing, rather than trying to do everything in one pass."
+c = "Same idea as Python -- this is everything so far, combined. Two arrays (names as an array of char arrays, scores as an array of ints), a loop printing PASS/FAIL per applicant, and a function taking just the scores array (plus its count) to tally how many are >= 60 for the final line. Read all 3 applicants first, then do the printing and the function call."
+java = "Same idea -- everything so far, combined. A String array for names, an int array for scores, a loop printing PASS/FAIL per applicant, and a method taking just the scores array to tally how many are >= 60. Read all 3 applicants first, then print."
+
+[[cases]]
+stdin = "Gon\n55\nKillua\n90\nHisoka\n60\n"
+expected = "Gon: FAIL\nKillua: PASS\nHisoka: PASS\nPassed: 2/3"
+[[cases]]
+stdin = "Leorio\n30\nKurapika\n45\nAlluka\n20\n"
+expected = "Leorio: FAIL\nKurapika: FAIL\nAlluka: FAIL\nPassed: 0/3"
+[[cases]]
+stdin = "Ging\n100\nNetero\n95\nIllumi\n60\n"
+expected = "Ging: PASS\nNetero: PASS\nIllumi: PASS\nPassed: 3/3"
+
+[validation_hints]
+python = "names = [input().strip() for _ in range(3)]; scores = [int(input()) for _ in range(3)]; def count_passed(s): return sum(1 for x in s if x >= 60); [print(f\"{n}: {'PASS' if s>=60 else 'FAIL'}\") for n,s in zip(names,scores)]; print(f\"Passed: {count_passed(scores)}/3\")"
+c = "char names[3][50]; int scores[3]; for(int i=0;i<3;i++) { scanf(\"%s %d\", names[i], &scores[i]); } int count_passed(int s[]) { int c=0; for(int i=0;i<3;i++) if(s[i]>=60) c++; return c; } for(int i=0;i<3;i++) printf(\"%s: %s\\n\", names[i], scores[i]>=60?\"PASS\":\"FAIL\"); printf(\"Passed: %d/3\\n\", count_passed(scores));"
+java = "String[] names = new String[3]; int[] scores = new int[3]; for(int i=0;i<3;i++) { names[i]=sc.next(); scores[i]=sc.nextInt(); } int countPassed(int[] s) { int c=0; for(int x:s) if(x>=60) c++; return c; } for(int i=0;i<3;i++) System.out.println(names[i] + \": \" + (scores[i]>=60?\"PASS\":\"FAIL\")); System.out.println(\"Passed: \" + countPassed(scores) + \"/3\");"

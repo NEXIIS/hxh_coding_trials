@@ -1,0 +1,22 @@
+[metadata]
+trial_num = 2
+title = "Trial 2: The Written Exam"
+trial_type = "variables"
+level = 2
+
+[narrative]
+text = """Before anyone sets foot outside, there's a written test. Declare a = 15 and b = 27, add them, and print exactly "Sum: " followed by the total -- for these numbers, that's "Sum: 42". The word "Sum" is part of the required output, not just a label for it."""
+
+[lesson]
+python = "A variable stores a value under a name: a = 15 creates a variable called a holding 15. Arithmetic works directly on variables: a + b adds them. To print text next to a number, separate them with a comma inside print(): print(\"Result:\", a + b) -- Python adds the space after the colon for you."
+c = "A variable in C needs a type before its name: int a = 15; creates a whole-number variable. Arithmetic works as expected: a + b. printf needs a format specifier matching the type -- %d for an int: printf(\"Result: %d\\n\", a + b);"
+java = "A variable in Java needs a type before its name: int a = 15;. Arithmetic works as expected: a + b. To combine text and a number when printing, join them with +: System.out.println(\"Result: \" + (a + b)); -- the parentheses matter, since + also joins strings and otherwise runs left to right in the wrong order."
+
+[[cases]]
+stdin = ""
+expected = "Sum: 42"
+
+[validation_hints]
+python = "Assign with = : name = value. Print with print(\"Label:\", name + name2)"
+c = "Declare with type: int name = value; Print with printf(\"Label: %d\\n\", name + name2);"
+java = "Declare with type: int name = value; Print with System.out.println(\"Label: \" + (name + name2));"

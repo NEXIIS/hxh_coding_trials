@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 11
+title = "Trial 11: Tally of the Roster"
+trial_type = "arrays"
+level = 7
+
+[narrative]
+text = """Read 5 numbers into a list/array. Without hardcoding the count 5 again anywhere in your summing logic, use the array's own length to add them all up. Print exactly "Total: " followed by the sum."""
+
+[lesson]
+python = "len(nums) gives you the number of items in a list without hardcoding it. Combine it with a loop:\ntotal = 0\nfor i in range(len(nums)):\n    total += nums[i]\n(or more idiomatically, for x in nums: total += x -- both work the same way)."
+c = "C arrays don't carry their own length anywhere -- compute it yourself: int count = sizeof(nums) / sizeof(nums[0]); (total bytes in the array, divided by the bytes in one element). Then loop with that instead of retyping the number:\nfor (int i = 0; i < count; i++) {\n    total += nums[i];\n}"
+java = "Java arrays carry their own size in a field called length -- no parentheses, it's not a method: nums.length. Loop with it instead of retyping the number:\nfor (int i = 0; i < nums.length; i++) {\n    total += nums[i];\n}"
+
+[[cases]]
+stdin = "10\n20\n30\n40\n50\n"
+expected = "Total: 150"
+[[cases]]
+stdin = "1\n2\n3\n4\n5\n"
+expected = "Total: 15"
+[[cases]]
+stdin = "100\n0\n0\n0\n0\n"
+expected = "Total: 100"
+
+[validation_hints]
+python = "arr = []; for _ in range(5): arr.append(int(input())); total = sum(arr); print(\"Total:\", total)"
+c = "int arr[5]; int count = sizeof(arr)/sizeof(arr[0]); for(int i=0;i<count;i++) scanf(\"%d\", &arr[i]); int total=0; for(int i=0;i<count;i++) total+=arr[i]; printf(\"Total: %d\\n\", total);"
+java = "int[] arr = new int[5]; for(int i=0;i<arr.length;i++) arr[i]=sc.nextInt(); int total=0; for(int i=0;i<arr.length;i++) total+=arr[i]; System.out.println(\"Total: \" + total);"

@@ -1,0 +1,31 @@
+[metadata]
+trial_num = 4
+title = "Trial 4: The Gatekeeper's Riddle"
+trial_type = "conditionals"
+level = 4
+
+[narrative]
+text = """The gatekeeper only lets through those who can tell odd from even. Read a number and print exactly "Even" if it's even, or exactly "Odd" if it's odd."""
+
+[lesson]
+python = "if condition: runs the indented block below it only when condition is true; else: runs otherwise. % gives the remainder of division -- n % 2 is 0 exactly when n is even."
+c = "if (condition) { ... } else { ... } -- the condition goes in parentheses, the block in braces. n % 2 == 0 checks evenness (remainder 0 when divided by 2). Note == for comparison, not = (which assigns instead)."
+java = "Same shape as C: if (condition) { ... } else { ... }. n % 2 == 0 checks evenness the same way. Watch for == vs = -- same trap as C."
+
+[[cases]]
+stdin = "4\n"
+expected = "Even"
+[[cases]]
+stdin = "7\n"
+expected = "Odd"
+[[cases]]
+stdin = "0\n"
+expected = "Even"
+[[cases]]
+stdin = "-3\n"
+expected = "Odd"
+
+[validation_hints]
+python = "Read n = int(input()); use if n % 2 == 0: print(\"Even\") else: print(\"Odd\")"
+c = "Read with scanf(\"%d\", &n); use if (n % 2 == 0) { printf(\"Even\\n\"); } else { printf(\"Odd\\n\"); }"
+java = "Read with int n = sc.nextInt(); use if (n % 2 == 0) { System.out.println(\"Even\"); } else { System.out.println(\"Odd\"); }"

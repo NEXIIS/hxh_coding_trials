@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 6
+title = "Trial 6: The Counting Trial"
+trial_type = "loops"
+level = 5
+
+[narrative]
+text = """Count from 1 to n and keep a running total. Read n, then print exactly "Total: " followed by the sum of every whole number from 1 to n -- for n=5, that's "Total: 15" (1+2+3+4+5)."""
+
+[lesson]
+python = "for i in range(1, n+1): repeats the indented block once per value from 1 up to but not including n+1 -- so it actually reaches n. range(n) alone stops BEFORE n. To build a total across iterations, start a variable at 0 before the loop and add to it inside: total = 0, then total += i each time."
+c = "for (int i = 1; i <= n; i++) { ... } has three parts separated by semicolons: starting value, the condition checked before each pass, and what happens after each pass -- it runs as long as the condition holds. Accumulate a total by starting a variable at 0 before the loop and adding to it inside."
+java = "Same three-part shape as C: for (int i = 1; i <= n; i++) { ... }. Accumulate a running total the same way: start a variable at 0 before the loop, add to it each pass through."
+
+[[cases]]
+stdin = "5\n"
+expected = "Total: 15"
+[[cases]]
+stdin = "1\n"
+expected = "Total: 1"
+[[cases]]
+stdin = "10\n"
+expected = "Total: 55"
+
+[validation_hints]
+python = "Read n = int(input()); total = 0; for i in range(1, n+1): total += i; print(\"Total:\", total)"
+c = "Read with scanf(\"%d\", &n); total = 0; for (int i=1; i<=n; i++) total += i; printf(\"Total: %d\\n\", total);"
+java = "Read with int n = sc.nextInt(); int total = 0; for (int i=1; i<=n; i++) total += i; System.out.println(\"Total: \" + total);"

@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 10
+title = "Trial 10: The Roster"
+trial_type = "arrays"
+level = 7
+
+[narrative]
+text = """Read 5 numbers, one per line, into a list/array. Then read one more number: an index (0-4). Print exactly "Value: " followed by whatever is at that index."""
+
+[lesson]
+python = "A list holds many values under one name, in order, starting at index 0: nums = [10, 20, 30]. Access one with square brackets: nums[0] is 10, nums[2] is 30. To build a list from several lines of input:\nnums = []\nfor i in range(5):\n    nums.append(int(input()))"
+c = "An array holds a fixed number of values, indexed from 0: int nums[5]; makes room for 5 ints. Fill it one slot at a time:\nfor (int i = 0; i < 5; i++) {\n    scanf(\"%d\", &nums[i]);\n}\nThen read an element with square brackets: nums[0] is the first one."
+java = "An array holds a fixed number of values, indexed from 0: int[] nums = new int[5]; makes room for 5 ints. Fill it one slot at a time:\nfor (int i = 0; i < 5; i++) {\n    nums[i] = sc.nextInt();\n}\nThen read an element with square brackets: nums[0] is the first one."
+
+[[cases]]
+stdin = "10\n20\n30\n40\n50\n0\n"
+expected = "Value: 10"
+[[cases]]
+stdin = "10\n20\n30\n40\n50\n4\n"
+expected = "Value: 50"
+[[cases]]
+stdin = "5\n15\n25\n35\n45\n2\n"
+expected = "Value: 25"
+
+[validation_hints]
+python = "arr = []; for _ in range(5): arr.append(int(input())); idx = int(input()); print(\"Value:\", arr[idx])"
+c = "int arr[5]; for(int i=0;i<5;i++) scanf(\"%d\", &arr[i]); int idx; scanf(\"%d\", &idx); printf(\"Value: %d\\n\", arr[idx]);"
+java = "int[] arr = new int[5]; for(int i=0;i<5;i++) arr[i]=sc.nextInt(); int idx = sc.nextInt(); System.out.println(\"Value: \" + arr[idx]);"

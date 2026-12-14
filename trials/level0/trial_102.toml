@@ -1,0 +1,28 @@
+[metadata]
+trial_num = 102
+title = "Trial 102: First Applicant"
+trial_type = "input"
+level = 0
+
+[narrative]
+text = """An examiner reads your number. Read one number from input and print exactly: "Applicant Number: " followed by the number you read."""
+
+[lesson]
+python = "Read a number: n = int(input()). Print: print(\"Applicant Number:\", n)"
+c = "Read with scanf: int n; scanf(\"%d\", &n); Print: printf(\"Applicant Number: %d\\n\", n);"
+java = "Read with Scanner: Scanner sc = new Scanner(System.in); int n = sc.nextInt(); Print: System.out.println(\"Applicant Number: \" + n);"
+
+[[cases]]
+stdin = "404\n"
+expected = "Applicant Number: 404"
+[[cases]]
+stdin = "1\n"
+expected = "Applicant Number: 1"
+[[cases]]
+stdin = "999\n"
+expected = "Applicant Number: 999"
+
+[validation_hints]
+python = "Read with n = int(input()), print with print(\"Label:\", n)"
+c = "Read with scanf(\"%d\", &n); print with printf(\"Label: %d\\n\", n);"
+java = "Read with Scanner: int n = sc.nextInt(); print with System.out.println(\"Label: \" + n);"
