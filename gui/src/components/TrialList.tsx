@@ -30,8 +30,15 @@ export function TrialList(): JSX.Element {
     return <ul id="trial-list" />;
   }
 
+  // Ensure progress has all language keys
+  const safeProgress = {
+    python: progress.python || { passed_trials: [], passed_count: 0, total: 0 },
+    c: progress.c || { passed_trials: [], passed_count: 0, total: 0 },
+    java: progress.java || { passed_trials: [], passed_count: 0, total: 0 },
+  };
+
   const trialMap = new Map(trials.map(t => [t.num, t]));
-  const passedTrials = progress[selectedLang]?.passed_trials || [];
+  const passedTrials = safeProgress[selectedLang]?.passed_trials || [];
 
   // Get unlocked trial for this language (highest passed + 1, or first)
   const sequence = levels.flatMap(l => l.trials);
@@ -41,6 +48,11 @@ export function TrialList(): JSX.Element {
       unlockedTrial = t;
       break;
     }
+  }
+
+  // If no unlocked trial (all passed), show first trial
+  if (unlockedTrial === null && sequence.length > 0) {
+    unlockedTrial = sequence[0];
   }
 
   // Map trial type to color

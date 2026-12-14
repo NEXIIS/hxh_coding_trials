@@ -24,7 +24,7 @@ export function AboutPanel(): JSX.Element | null {
   if (currentTab !== 'about') return null;
 
   return (
-    <div id="about-tab" className="tab-panel active">
+    <div id="about-tab">
       <h3 style={{ color: 'var(--gold)', marginBottom: '16px', fontWeight: 'normal' }}>Toolchain Status</h3>
       <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
         {setup && [
@@ -47,7 +47,7 @@ export function AboutPanel(): JSX.Element | null {
       {overview && (
         <div style={{ display: 'flex', gap: '16px', marginBottom: '24px', flexWrap: 'wrap' }}>
           {(['python', 'c', 'java'] as const).map(lang => {
-            const info = overview.per_language[lang];
+            const info = overview.per_language[lang] || { passed_count: 0, total_trials: 0, current_level: 0, max_level: 0 };
             return (
               <div key={lang} className="about-lang-block">
                 <div className="about-lang-name">{lang.toUpperCase()}</div>

@@ -13,7 +13,8 @@ export function LevelUpModal(): JSX.Element | null {
       setLastResult(state.lastResult);
       if (state.lastResult?.leveled_up && !show) {
         // Extract level from overview or progress
-        setLevel(state.overview?.per_language[state.selectedLang]?.current_level || 1);
+        const langInfo = state.overview?.per_language?.[state.selectedLang];
+        setLevel(langInfo?.current_level || 1);
         setShow(true);
       }
     });

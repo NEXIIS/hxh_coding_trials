@@ -65,7 +65,7 @@ export function NotesPanel(): JSX.Element | null {
   };
 
   return (
-    <div id="notes-tab" className="tab-panel active">
+    <div id="notes-tab">
       <p id="notes-hint" style={{ color: 'var(--muted)', fontSize: '12px', marginBottom: '12px' }}>
         {authToken
           ? 'Personal notes — saved to your account database'

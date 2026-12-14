@@ -120,8 +120,12 @@ export function App(): JSX.Element {
         <div className={`tab-panel ${currentTab === 'trials' ? 'active' : ''}`}>
           <CodeEditor />
         </div>
-        <NotesPanel />
-        <AboutPanel />
+        <div className={`tab-panel ${currentTab === 'notes' ? 'active' : ''}`}>
+          <NotesPanel />
+        </div>
+        <div className={`tab-panel ${currentTab === 'about' ? 'active' : ''}`}>
+          <AboutPanel />
+        </div>
         <LevelUpModal />
       </main>
     </div>
