@@ -30,16 +30,16 @@ export interface Api {
   delete_note(note_id: number): Promise<{ ok: boolean }>;
   get_validation_hint(lang: string, trial_num: number): Promise<{ ok: boolean; hint: string }>;
 
-  // Database-aware methods (multi-user, require token)
-  get_progress_db(token: string): Promise<ProgressSummary>;
-  get_overview_db(token: string): Promise<Overview>;
-  get_achievements_db(token: string, lang: string): Promise<{ ok: boolean; achievements: any[]; xp: number; rank: string; current_streak: number; longest_streak: number }>;
-  get_notes_db(token: string): Promise<{ ok: boolean; notes: Note[] }>;
-  add_note_db(token: string, title: string, content: string): Promise<{ ok: boolean; note?: Note }>;
-  delete_note_db(token: string, note_id: number): Promise<{ ok: boolean }>;
+  // Database-aware methods (multi-user, require token) - return wrapped {ok: boolean, data: ...}
+  get_progress_db(token: string): Promise<{ ok: boolean; progress?: ProgressSummary; error?: string }>;
+  get_overview_db(token: string): Promise<{ ok: boolean; overview?: Overview; error?: string }>;
+  get_achievements_db(token: string, lang: string): Promise<{ ok: boolean; achievements: any[]; xp: number; rank: string; current_streak: number; longest_streak: number; error?: string }>;
+  get_notes_db(token: string): Promise<{ ok: boolean; notes: Note[]; error?: string }>;
+  add_note_db(token: string, title: string, content: string): Promise<{ ok: boolean; note?: Note; error?: string }>;
+  delete_note_db(token: string, note_id: number): Promise<{ ok: boolean; error?: string }>;
   run_trial_structured_db(token: string, lang: string, trial_num: number, code: string): Promise<RunResult>;
   get_solution_db(token: string, lang: string, trial_num: number): Promise<SolutionResponse>;
-  list_projects_db(token: string): Promise<{ ok: boolean; projects: Record<string, any[]> }>;
+  list_projects_db(token: string): Promise<{ ok: boolean; projects: Record<string, any[]>; error?: string }>;
   start_project(token: string, lang: string, project_id: string): Promise<any>;
   get_project_files(token: string, lang: string, project_id: string): Promise<any>;
   save_project_files(token: string, lang: string, project_id: string, files: Record<string, string>): Promise<any>;
@@ -125,8 +125,10 @@ export interface RunResult {
 
 export interface Note {
   id: number;
-  text: string;
+  title: string;
+  content: string;
   created_at: string;
+  updated_at: string;
 }
 
 export interface Overview {

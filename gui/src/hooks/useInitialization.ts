@@ -29,15 +29,20 @@ export async function initializeApp(): Promise<void> {
           store.setUser(userProfile.user);
 
           // Load all DB-aware data in parallel
-          const [setup, trials, levels, progress, overview, notes, achievements] = await Promise.all([
+          const [setup, trials, levels, progressRes, overviewRes, notesRes, achievementsRes] = await Promise.all([
             callApi(() => window.pywebview.api.check_setup(), { python: false, c: false, java: false }),
             callApi(() => window.pywebview.api.list_trials(), []),
             callApi(() => window.pywebview.api.get_levels(), []),
-            callApi(() => window.pywebview.api.get_progress_db(token), null),
-            callApi(() => window.pywebview.api.get_overview_db(token), null),
+            callApi(() => window.pywebview.api.get_progress_db(token), { ok: false, error: 'API unavailable' }),
+            callApi(() => window.pywebview.api.get_overview_db(token), { ok: false, error: 'API unavailable' }),
             callApi(() => window.pywebview.api.get_notes_db(token), { ok: true, notes: [] }),
             callApi(() => window.pywebview.api.get_achievements_db(token, store.getState().selectedLang), { ok: true, achievements: [], xp: 0, rank: 'Applicant', current_streak: 0, longest_streak: 0 })
           ]);
+
+          // Unwrap DB-aware responses (they return {ok: true, data: ...})
+          const progress = progressRes.ok ? progressRes.progress! : { python: { passed_trials: [], passed_count: 0, total: 0 }, c: { passed_trials: [], passed_count: 0, total: 0 }, java: { passed_trials: [], passed_count: 0, total: 0 } };
+          const overview = overviewRes.ok ? overviewRes.overview! : { per_language: {}, levels: [] };
+          const notes = notesRes.ok ? notesRes.notes : [];
 
           store.setState({
             setup,
@@ -45,7 +50,7 @@ export async function initializeApp(): Promise<void> {
             levels: levels as Level[],
             progress: progress as ProgressSummary,
             overview: overview as Overview,
-            notes: (notes as any).notes || [],
+            notes: notes,
             loading: false
           });
 

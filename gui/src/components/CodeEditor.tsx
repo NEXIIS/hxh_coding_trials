@@ -241,10 +241,11 @@ async function refreshProgress(token?: string) {
   const { callApi } = await import('../utils/api');
   let progress;
   if (token) {
-    progress = await callApi(
+    const res = await callApi(
       () => window.pywebview.api.get_progress_db(token),
-      null
+      { ok: false, error: 'API unavailable' }
     );
+    progress = res.ok ? res.progress : null;
   } else {
     progress = await callApi(
       () => window.pywebview.api.get_progress(),
