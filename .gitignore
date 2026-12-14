@@ -1,0 +1,47 @@
+# Generated progress/notes files
+progress.json
+notes.json
+.hxh_lock
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Java
+*.class
+
+# C
+*.exe
+*.o
+*.obj
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
