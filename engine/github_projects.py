@@ -4,7 +4,6 @@ Fetch project ideas from GitHub project-based learning repositories.
 import json
 import subprocess
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass
@@ -71,7 +70,7 @@ def fetch_project_ideas(language: str, max_projects: int = 20) -> list[dict]:
 
         try:
             cmd = ["gh", "api", f"repos/{source.repo}/contents/{source.path}"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=30)
             if result.returncode == 0:
                 contents = json.loads(result.stdout)
                 for item in contents:
@@ -84,7 +83,7 @@ def fetch_project_ideas(language: str, max_projects: int = 20) -> list[dict]:
                             "language": language,
                             "description": f"Project from {source.name}",
                         })
-        except Exception:
+        except (subprocess.SubprocessError, json.JSONDecodeError, OSError):
             continue
 
     return ideas[:max_projects]
@@ -105,10 +104,10 @@ def convert_to_hxh_project(github_project: dict, language: str) -> dict:
     import re
 
     name = github_project.get("name", "Untitled Project")
-    repo = github_project.get("repo", "")
-    path = github_project.get("path", "")
+    github_project.get("repo", "")
+    github_project.get("path", "")
     description = github_project.get("description", "")
-    url = github_project.get("url", "")
+    github_project.get("url", "")
 
     # Generate project_id from name (sanitize for filesystem)
     project_id = re.sub(r'[^a-zA-Z0-9_-]', '-', name.lower())
@@ -172,7 +171,7 @@ def estimate_required_level(github_project: dict, language: str) -> int:
 
     advanced_count = sum(1 for kw in advanced_keywords if kw in text)
     intermediate_count = sum(1 for kw in intermediate_keywords if kw in text)
-    basic_count = sum(1 for kw in basic_keywords if kw in text)
+    sum(1 for kw in basic_keywords if kw in text)
 
     if advanced_count >= 2:
         return 10  # Capstone level
@@ -368,18 +367,3 @@ def estimate_hours(project_type: str, skill_count: int) -> int:
     """Estimate hours to complete based on project type and complexity."""
     base = 6 if project_type == "capstone" else 3
     return base + (skill_count // 3)
-
-
-def list_sources() -> list[dict]:
-    """List all configured GitHub sources."""
-    return [
-        {
-            "name": s.name,
-            "repo": s.repo,
-            "path": s.path,
-            "language": s.language,
-            "license": s.license,
-            "description": s.description,
-        }
-        for s in PROJECT_SOURCES
-    ]

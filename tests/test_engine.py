@@ -513,7 +513,11 @@ class TestBuildRunCommand:
             cmd, error = checker.build_run_command("c", 1, sol_path, tmp)
             assert error is None
             assert len(cmd) == 1
-            assert os.path.exists(cmd[0])
+            # On Windows, executable has .exe extension; check with platform-appropriate path
+            exe_path = cmd[0]
+            if sys.platform == "win32" and not exe_path.endswith(".exe"):
+                exe_path += ".exe"
+            assert os.path.exists(exe_path), f"Executable not found at {exe_path}"
 
     @pytest.mark.skipif(not shutil.which("gcc"), reason="gcc not available")
     def test_c_compile_error_returns_message(self):
@@ -538,7 +542,8 @@ class TestBuildRunCommand:
 
             cmd, error = checker.build_run_command("java", 1, sol_path, tmp)
             assert error is None
-            assert cmd[0] == "java"
+            # Java command may be "java" or full path depending on platform
+            assert cmd[0].endswith("java") or cmd[0].endswith("java.EXE")
             assert "-cp" in cmd
             assert "Trial01" in cmd
 

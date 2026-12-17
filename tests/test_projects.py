@@ -3,9 +3,7 @@
 Unit tests for the project-based learning system.
 """
 import os
-import shutil
 import sys
-import tempfile
 from datetime import datetime, timezone
 
 import pytest
@@ -13,7 +11,6 @@ import pytest
 # Add project root to path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-import checker
 import engine.core
 import engine.projects
 
@@ -189,7 +186,7 @@ python = "print('hello')"
         """start_project should fail if project is locked."""
         # Don't monkeypatch paths - use real paths but with low level progress
         # We can't easily test this without full setup, skip for now
-        pass
+        pytest.skip("Requires full setup")
 
 
 class TestProjectSubmission:
@@ -198,7 +195,7 @@ class TestProjectSubmission:
     def test_submit_project_validates_attempts(self, tmp_path, monkeypatch):
         """Should reject submissions after max attempts."""
         # This requires more setup - skip for now
-        pass
+        pytest.skip("Requires full setup")
 
 
 class TestProjectProgressPersistence:

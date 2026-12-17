@@ -11,8 +11,6 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
-from pathlib import Path
-from typing import Any
 
 # tomllib is in stdlib since Python 3.11
 try:
@@ -21,13 +19,11 @@ except ImportError:
     import tomli as tomllib  # type: ignore[no-redef,attr-defined]
 
 from .core import (
-    LEVELS,
-    TRIALS,
-    current_level,
-    load_progress,
     check_uses_function_c,
     check_uses_function_java,
     check_uses_function_python,
+    current_level,
+    load_progress,
 )
 from .loader import _trials_root
 
@@ -384,7 +380,7 @@ def run_test_suite(lang: str, submission_dir: str, test_path: str) -> tuple[bool
         return False, {"passed": 0, "total": 0, "details": ["C/Java grading not yet implemented"]}
 
     try:
-        result = subprocess.run(cmd, cwd=submission_dir, capture_output=True, text=True, timeout=60)
+        result = subprocess.run(cmd, check=False, cwd=submission_dir, capture_output=True, text=True, timeout=60)
         passed = result.returncode == 0
 
         # Parse pytest output for pass/fail counts
@@ -409,7 +405,7 @@ def run_test_suite(lang: str, submission_dir: str, test_path: str) -> tuple[bool
         return passed, {"passed": passed_count, "total": total_count, "details": details}
     except subprocess.TimeoutExpired:
         return False, {"passed": 0, "total": 0, "details": ["Test timeout"]}
-    except Exception as e:
+    except (subprocess.SubprocessError, OSError) as e:
         return False, {"passed": 0, "total": 0, "details": [str(e)]}
 
 
@@ -421,12 +417,13 @@ def run_style_check(submission_dir: str, lang: str) -> tuple[bool, dict]:
     try:
         result = subprocess.run(
             [sys.executable, "-m", "ruff", "check", submission_dir],
+            check=False,
             capture_output=True, text=True, timeout=30
         )
         passed = result.returncode == 0
         issues = result.stdout.strip().split("\n") if result.stdout.strip() else []
         return passed, {"passed": 1 if passed else 0, "total": 1, "details": issues}
-    except Exception:
+    except (subprocess.SubprocessError, OSError):
         return True, {"passed": 1, "total": 1, "details": ["Style check unavailable"]}
 
 

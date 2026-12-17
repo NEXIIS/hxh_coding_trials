@@ -4,16 +4,13 @@ Handles all database operations for users, progress, projects, notes, achievemen
 """
 import json
 from datetime import datetime, timezone
-from typing import Any, Optional
 
-from .db import (
-    fetchone_dict, fetchall_dict, insert, update, delete,
-    get_connection
-)
+from .db import delete, fetchall_dict, fetchone_dict, get_connection, insert, update
+
 
 # Lazy imports to avoid circular dependency
 def _get_core():
-    from .core import LEVELS, TRIALS, ordered_trial_sequence, current_level
+    from .core import LEVELS, TRIALS, current_level, ordered_trial_sequence
     return LEVELS, TRIALS, ordered_trial_sequence, current_level
 
 
@@ -51,7 +48,7 @@ def get_trial_progress_full(user_id: int) -> dict[str, dict[int, dict]]:
 
 def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool = False) -> dict:
     """Mark a trial as passed, update XP, streak, achievements."""
-    conn = get_connection()
+    get_connection()
     now = datetime.now(timezone.utc).isoformat()
 
     # Check existing progress
@@ -105,7 +102,7 @@ def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool =
 
 def record_trial_attempt(user_id: int, lang: str, trial_num: int) -> None:
     """Record a trial attempt (failed)."""
-    conn = get_connection()
+    get_connection()
     now = datetime.now(timezone.utc).isoformat()
 
     existing = fetchone_dict(
@@ -179,7 +176,7 @@ def check_level_achievements(user_id: int, lang: str) -> list[str]:
     return new_achievements
 
 
-def get_user_achievements(user_id: int, lang: Optional[str] = None) -> list[dict]:
+def get_user_achievements(user_id: int, lang: str | None = None) -> list[dict]:
     """Get all achievements for a user."""
     if lang:
         rows = fetchall_dict(
@@ -260,7 +257,7 @@ def submit_project_attempt(
     hints_revealed: list, feedback: dict, time_spent: int = 0
 ) -> dict:
     """Record a project submission attempt."""
-    now = datetime.now(timezone.utc).isoformat()
+    datetime.now(timezone.utc).isoformat()
 
     # Insert submission record
     insert(
@@ -289,7 +286,7 @@ def submit_project_attempt(
     # If passed, award XP and check achievements
     if passed:
         xp_gained = 500  # Capstone completion bonus
-        new_xp = update_user_xp(user_id, xp_gained)
+        update_user_xp(user_id, xp_gained)
         update_streak(user_id)
 
         # Achievement

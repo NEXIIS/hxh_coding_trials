@@ -2,15 +2,12 @@
 Database layer for HxH Coding Trials.
 SQLite with connection pooling, migrations, and repository pattern.
 """
-import os
 import sqlite3
 import threading
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Optional
 
 from .migrations import run_migrations
-
 
 DB_DIR = Path.home() / ".hxh_coding_trials"
 DB_PATH = DB_DIR / "hxh_trials.db"
@@ -70,7 +67,7 @@ def executemany(query: str, params_list: list[tuple]) -> sqlite3.Cursor:
     return conn.executemany(query, params_list)
 
 
-def fetchone(query: str, params: tuple = ()) -> Optional[sqlite3.Row]:
+def fetchone(query: str, params: tuple = ()) -> sqlite3.Row | None:
     """Fetch single row."""
     return execute(query, params).fetchone()
 
@@ -80,7 +77,7 @@ def fetchall(query: str, params: tuple = ()) -> list[sqlite3.Row]:
     return execute(query, params).fetchall()
 
 
-def fetchone_dict(query: str, params: tuple = ()) -> Optional[dict]:
+def fetchone_dict(query: str, params: tuple = ()) -> dict | None:
     """Fetch single row as dict."""
     row = fetchone(query, params)
     return dict(row) if row else None

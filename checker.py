@@ -271,7 +271,7 @@ def run_trial(lang, trial_num, solution_path, user_id=None):
 
 def print_projects(user_id=None):
     """List available capstone projects."""
-    from engine.core import load_progress, current_level
+    from engine.core import current_level, load_progress
     from engine.projects import is_project_unlocked
 
     progress = load_progress()
