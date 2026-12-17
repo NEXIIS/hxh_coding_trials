@@ -271,3 +271,4 @@ gui/
 
 - A true zero-experience primer before Trial 1
 - Git/GitHub as a fourth track -- parked per earlier discussion
+# CI trigger
