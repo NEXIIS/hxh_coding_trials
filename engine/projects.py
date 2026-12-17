@@ -11,6 +11,7 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
+from typing import Any
 
 # tomllib is in stdlib since Python 3.11
 try:
@@ -72,7 +73,7 @@ class ProjectProgress:
     lang: str
     status: ProjectStatus
     started_at: str | None = None
-    attempts: list[SubmissionResult] = None
+    attempts: list[SubmissionResult] | None = None
     current_attempt: int = 0
     working_dir: str | None = None
     total_time_seconds: int = 0
@@ -122,7 +123,7 @@ def _project_locked(timeout=5, poll_interval=0.05):
 
 def load_all_projects() -> dict[str, ProjectDefinition]:
     """Load all project definitions from projects/ directory."""
-    projects = {}
+    projects: dict[str, ProjectDefinition] = {}
     root = _trials_root().parent / PROJECTS_DIR
     if not root.exists():
         return projects
@@ -295,6 +296,8 @@ def submit_project(lang: str, project_id: str, files: dict[str, str]) -> dict:
         with open(feedback_path, "w", encoding="utf-8") as f:
             json.dump(feedback, f, indent=2)
 
+        if pp.attempts is None:
+            pp.attempts = []
         pp.attempts.append(result)
         pp.current_attempt = attempt_num
         pp.status = ProjectStatus.GRADED
@@ -452,7 +455,7 @@ def run_function_check(project: ProjectDefinition, lang: str, submission_dir: st
 
 def generate_feedback(project: ProjectDefinition, result: SubmissionResult, attempt_num: int) -> dict:
     """Generate structured feedback for the learner."""
-    feedback = {
+    feedback: dict[str, Any] = {
         "overall": "Great job!" if result.passed else "Keep trying!",
         "score": result.score,
         "passed": result.passed,

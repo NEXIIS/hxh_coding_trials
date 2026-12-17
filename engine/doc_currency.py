@@ -116,7 +116,7 @@ def fetch_documentation(source: DocSource) -> dict[str, Any]:
 
     if cache_file.exists():
         with open(cache_file, encoding='utf-8') as f:
-            cached = json.load(f)
+            cached: dict[str, Any] = json.load(f)
         if time.time() - cached["fetched_at"] < 7 * 86400:
             return cached
 
@@ -159,9 +159,11 @@ def extract_content(html_content: str, selector: str) -> str:
         import html as html_module
 
         from bs4 import BeautifulSoup
+        from bs4.element import Tag
         soup = BeautifulSoup(html_content, "html.parser")
 
         # Handle different selector types
+        elements: list[Tag] = []
         if selector.startswith("."):
             # Class selector
             elements = soup.find_all(class_=selector[1:])
@@ -204,7 +206,7 @@ def extract_content(html_content: str, selector: str) -> str:
         return content.strip()[:50000]
 
     # Last resort: return first 50k chars
-    return html[:50000]
+    return str(html)[:50000]
 
 
 def check_documentation_currency() -> dict[str, Any]:

@@ -94,7 +94,8 @@ def validate_session_token(token: str) -> int | None:
         (token_hash, datetime.now(timezone.utc).isoformat())
     )
     if row:
-        return row["user_id"]
+        user_id_val: int = row["user_id"]
+        return user_id_val
     return None
 
 
@@ -114,7 +115,8 @@ def load_cli_session() -> str | None:
     if SESSION_FILE.exists():
         try:
             data = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
-            return data.get("token")
+            token: str | None = data.get("token")
+            return token
         except (json.JSONDecodeError, OSError):
             return None
     return None

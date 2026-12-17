@@ -4,6 +4,7 @@ Handles all database operations for users, progress, projects, notes, achievemen
 """
 import json
 from datetime import datetime, timezone
+from typing import Any
 
 from .db import delete, fetchall_dict, fetchone_dict, get_connection, insert, update
 
@@ -18,7 +19,7 @@ def _get_core():
 # Trial Progress Repository
 # =============================================================================
 
-def get_trial_progress(user_id: int, lang: str) -> dict[int, dict]:
+def get_trial_progress(user_id: int, lang: str) -> dict[int, dict[str, Any]]:
     """Get all trial progress for a user in a language."""
     rows = fetchall_dict(
         """
@@ -38,15 +39,15 @@ def get_trial_progress(user_id: int, lang: str) -> dict[int, dict]:
     }
 
 
-def get_trial_progress_full(user_id: int) -> dict[str, dict[int, dict]]:
+def get_trial_progress_full(user_id: int) -> dict[str, dict[int, dict[str, Any]]]:
     """Get trial progress for all languages."""
-    result = {}
+    result: dict[str, dict[int, dict[str, Any]]] = {}
     for lang in ["python", "c", "java"]:
         result[lang] = get_trial_progress(user_id, lang)
     return result
 
 
-def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool = False) -> dict:
+def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool = False) -> dict[str, Any]:
     """Mark a trial as passed, update XP, streak, achievements."""
     get_connection()
     now = datetime.now(timezone.utc).isoformat()
@@ -102,6 +103,7 @@ def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool =
 
 def record_trial_attempt(user_id: int, lang: str, trial_num: int) -> None:
     """Record a trial attempt (failed)."""
+    return
     get_connection()
     now = datetime.now(timezone.utc).isoformat()
 

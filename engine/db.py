@@ -21,12 +21,13 @@ def get_connection() -> sqlite3.Connection:
     """Get thread-local database connection."""
     if not hasattr(_thread_local, "conn") or _thread_local.conn is None:
         with _connection_lock:
-            conn = sqlite3.connect(DB_PATH, check_same_thread=False)
-            conn.row_factory = sqlite3.Row
-            conn.execute("PRAGMA foreign_keys = ON")
-            conn.execute("PRAGMA journal_mode = WAL")
-            _thread_local.conn = conn
-    return _thread_local.conn
+            connection: sqlite3.Connection = sqlite3.connect(DB_PATH, check_same_thread=False)
+            connection.row_factory = sqlite3.Row
+            connection.execute("PRAGMA foreign_keys = ON")
+            connection.execute("PRAGMA journal_mode = WAL")
+            _thread_local.conn = connection
+    conn: sqlite3.Connection = _thread_local.conn  # type: ignore[assignment]
+    return conn
 
 
 @contextmanager
@@ -69,7 +70,9 @@ def executemany(query: str, params_list: list[tuple]) -> sqlite3.Cursor:
 
 def fetchone(query: str, params: tuple = ()) -> sqlite3.Row | None:
     """Fetch single row."""
-    return execute(query, params).fetchone()
+    cursor = execute(query, params)
+    row: sqlite3.Row | None = cursor.fetchone()
+    return row
 
 
 def fetchall(query: str, params: tuple = ()) -> list[sqlite3.Row]:
@@ -93,7 +96,8 @@ def insert(query: str, params: tuple = ()) -> int:
     conn = get_connection()
     cursor = conn.execute(query, params)
     conn.commit()
-    return cursor.lastrowid
+    row_id: int = cursor.lastrowid or 0
+    return row_id
 
 
 def update(query: str, params: tuple = ()) -> int:

@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
+from typing import Any
 
 # Tree-sitter for C/Java function detection
 try:
@@ -166,18 +167,19 @@ def solution_path_for(lang, trial_num):
 
 # ---------- progress tracking ----------
 
-def load_progress():
+def load_progress() -> dict[str, dict[str, dict]]:
     path = _progress_file()
     if os.path.exists(path):
         try:
             with open(path, encoding="utf-8") as f:
-                return json.load(f)
+                data: dict[str, dict[str, dict]] = json.load(f)
+                return data
         except (json.JSONDecodeError, OSError):
             return {}
     return {}
 
 
-def save_progress(progress):
+def save_progress(progress: dict[str, dict[str, dict]]) -> None:
     path = _progress_file()
     tmp_path = path + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
@@ -185,7 +187,7 @@ def save_progress(progress):
     os.replace(tmp_path, path)
 
 
-def mark_passed(lang, trial_num):
+def mark_passed(lang: str, trial_num: int) -> tuple[bool, int, bool]:
     """Mark a trial as passed and award XP. Returns (newly_passed, xp_awarded, leveled_up)."""
     with _locked() as acquired:
         if not acquired:
@@ -231,7 +233,7 @@ def mark_passed(lang, trial_num):
         return newly_passed, xp_awarded, leveled_up
 
 
-def record_attempt(lang, trial_num, passed=False):
+def record_attempt(lang: str, trial_num: int, passed: bool = False) -> int:
     with _locked() as acquired:
         if not acquired:
             return 0
@@ -251,19 +253,25 @@ def record_attempt(lang, trial_num, passed=False):
             if progress[lang][key]["attempts"] == 1:
                 progress[lang][key]["xp"] = progress[lang][key].get("xp", 0) + 50
         save_progress(progress)
-        return progress[lang][key]["attempts"]
+        attempts_val: int = progress[lang][key]["attempts"]
+        return attempts_val
 
 
 # ---------- database-aware progress tracking ----------
 
-def load_progress_db(user_id: int) -> dict:
+def load_progress_db(user_id: int | None) -> dict[str, dict[int, dict[str, Any]]]:
     """Load trial progress from database for a user."""
     if user_id is None:
-        return load_progress()
+        # Convert string keys to int for consistency with database version
+        file_progress = load_progress()
+        result: dict[str, dict[int, dict[str, Any]]] = {}
+        for lang, trials in file_progress.items():
+            result[lang] = {int(k): v for k, v in trials.items()}
+        return result
     return repos.get_trial_progress_full(user_id)
 
 
-def mark_passed_db(user_id: int, lang: str, trial_num: int) -> tuple[bool, int, bool]:
+def mark_passed_db(user_id: int | None, lang: str, trial_num: int) -> tuple[bool, int, bool]:
     """Mark a trial as passed in database. Returns (newly_passed, xp_awarded, leveled_up)."""
     if user_id is None:
         return mark_passed(lang, trial_num)
@@ -288,8 +296,28 @@ def mark_passed_db(user_id: int, lang: str, trial_num: int) -> tuple[bool, int, 
 
     return True, result["xp_gained"], False  # leveled_up handled by mark_trial_passed
 
+    # Check if already passed
+    progress = repos.get_trial_progress(user_id, lang)
+    str(trial_num)
+    existing = progress.get(trial_num)
+    is_first_pass = not existing or not existing.get("passed", False)
 
-def record_attempt_db(user_id: int, lang: str, trial_num: int, passed: bool = False) -> int:
+    if not is_first_pass:
+        return False, 0, False
+
+    # Get attempt info
+    existing.get("attempts", 1) if existing else 1
+    first_try = existing.get("attempts", 1) == 1 if existing else True
+
+    # Record in database
+    result = repos.mark_trial_passed(user_id, lang, trial_num, first_try=first_try)
+    if not result["ok"]:
+        return False, 0, False
+
+    return True, result["xp_gained"], False  # leveled_up handled by mark_trial_passed
+
+
+def record_attempt_db(user_id: int | None, lang: str, trial_num: int, passed: bool = False) -> int:
     """Record a trial attempt in database."""
     if user_id is None:
         return record_attempt(lang, trial_num, passed)
@@ -300,7 +328,8 @@ def record_attempt_db(user_id: int, lang: str, trial_num: int, passed: bool = Fa
         repos.record_trial_attempt(user_id, lang, trial_num)
 
     progress = repos.get_trial_progress(user_id, lang)
-    return progress.get(trial_num, {}).get("attempts", 1)
+    attempts_val: int = progress.get(trial_num, {}).get("attempts", 1)  # type: ignore[return-value]
+    return attempts_val
 
 
 def get_total_xp_db(user_id: int, lang: str) -> int:
