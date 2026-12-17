@@ -865,7 +865,8 @@ def build_run_command(lang, trial_num, solution_path, tmp):
             return None, "No Java toolchain found. Run --check-setup for help."
         class_name = java_class_name(trial_num)
         dest_file = os.path.join(tmp, f"{class_name}.java")
-        shutil.copy(solution_path, dest_file)
+        if not os.path.samefile(solution_path, dest_file):
+            shutil.copy(solution_path, dest_file)
         compile_result = run_with_timeout([javac, dest_file], 25, "compile")
         if compile_result is None:
             return None, TIMEOUT_MESSAGES["compile"]
