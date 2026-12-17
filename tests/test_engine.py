@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Unit tests for the HxH Coding Trials engine (checker.py).
 

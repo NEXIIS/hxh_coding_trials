@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Migration script to import existing JSON data (progress.json, project_progress.json, notes.json)
 into the SQLite database for the first registered user.

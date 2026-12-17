@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Generate starter solution files from templates.
 
