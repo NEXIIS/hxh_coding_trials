@@ -1,0 +1,114 @@
+[metadata]
+project_id = "hunter-portfolio-tracker"
+title = "Hunter Portfolio Tracker"
+project_type = "capstone"
+required_level = 10
+max_attempts = 4
+estimated_hours = 8
+
+[narrative]
+text = """
+Build a comprehensive portfolio tracker for a Hunter's achievements, trials, and rankings.
+
+The Hunter Association needs a system to track each Hunter's progress through the 10 levels of training. You'll build a multi-module application that manages trials, computes XP and ranks, tracks streaks, and generates progress reports.
+
+This capstone project synthesizes everything you've learned: functions, arrays, strings, conditionals, loops, and file I/O. You'll create a clean, modular codebase with proper separation of concerns.
+
+Your implementation will be evaluated on:
+- Correctness: All features work as specified
+- Code quality: Clean functions, meaningful names, no duplication
+- Architecture: Logical module separation, single-responsibility functions
+- Edge cases: Proper handling of empty data, invalid inputs, boundary conditions
+"""
+
+[structure]
+entry_point = "main.py"
+files = [
+    {path = "main.py", description = "CLI entry point, command parsing"},
+    {path = "models.py", description = "Data classes: Trial, Level, Hunter, Achievement"},
+    {path = "storage.py", description = "JSON persistence: load/save progress, notes, achievements"},
+    {path = "engine.py", description = "Core logic: XP calculation, rank, streak, level-up detection"},
+    {path = "cli.py", description = "User-facing commands: --progress, --about, --notes, --achievements"},
+    {path = "validation.py", description = "Input validation and error messages"},
+]
+
+[requirements]
+# Core language features this project exercises
+skills = [
+    "functions-with-parameters-and-return-values",
+    "arrays-lists-dicts-maps",
+    "string-manipulation",
+    "conditionals-and-boolean-logic",
+    "loops-for-and-while",
+    "file-io-json-serialization",
+    "error-handling",
+    "modular-code-organization",
+]
+
+[grading]
+test_suites = [
+    {name = "unit", weight = 40, description = "Unit tests for each module in isolation"},
+    {name = "integration", weight = 30, description = "End-to-end CLI commands produce correct output"},
+    {name = "data-integrity", weight = 15, description = "JSON persistence survives restart, concurrent writes safe"},
+    {name = "edge-cases", weight = 15, description = "Empty data, invalid inputs, boundary conditions handled"},
+]
+passing_score = 70
+
+[hints]
+attempt_1 = """
+Start by designing your data models in models.py. Think about what a Trial, Level, Hunter, and Achievement look like. Use dataclasses or namedtuples for clean, immutable structures.
+
+For storage.py, begin with simple load/save functions that read/write a single JSON file. Use atomic writes (write to .tmp then rename) to avoid corruption.
+
+The engine module should contain pure functions — no I/O, just computation. This makes testing easy.
+"""
+attempt_2 = """
+Focus on getting the CLI working end-to-end. Wire up the commands in cli.py to call your engine and storage functions.
+
+For the progress command: load the Hunter's data, compute current_level, passed_count, total_trials per language, and format as a progress bar.
+
+The about command is similar but shows the full roadmap. Use the LEVELS data from the trial definitions.
+
+Don't forget the notes commands — add_note should append with a timestamp, notes should list them with IDs.
+"""
+attempt_3 = """
+Now tackle achievements and streak tracking. These are computed properties in your engine module.
+
+Achievements: check conditions like "first trial passed", "all three languages trial 1 passed", "first-try pass", "10+ attempts on one trial", "7-day streak", "30-day streak", "completed level 5", "completed level 10", "all levels complete", and XP thresholds (1k, 5k, 20k).
+
+Streak: track last_activity_date per language. If today == last_date, no change. If today == last_date + 1 day, increment. Else reset to 1. Track longest_streak separately.
+"""
+attempt_4 = """
+Final polish: run all tests, check edge cases.
+
+- What happens if progress.json is missing or corrupted? (Should start fresh)
+- What if two processes write simultaneously? (Atomic writes + file locking)
+- What if a trial number doesn't exist? (Graceful error message)
+- What if a language has no progress yet? (Show 0/22, level 0)
+
+Run the full test suite: pytest tests/ -v
+Make sure your code passes ruff and mypy checks too.
+"""
+
+[validation_hints]
+python = """
+- Use dataclasses (from dataclasses import dataclass) for clean models
+- json module for serialization; json.load/json.dump with indent=2
+- pathlib.Path for file paths; .read_text()/.write_text()
+- datetime.datetime.now(timezone.utc).isoformat() for timestamps
+- File locking: use os.open with O_CREAT | O_EXCL for atomic lock file
+"""
+c = """
+- Use structs for models; typedef for cleaner code
+- cJSON or jansson library for JSON (or implement simple parser for this schema)
+- Use malloc/free carefully; valgrind for memory checks
+- time.h for timestamps; strftime for formatting
+- File locking: flock() or lockf() on POSIX; CreateFile with FILE_FLAG_DELETE_ON_CLOSE on Windows
+"""
+java = """
+- Use record classes (Java 16+) or POJOs with Lombok for models
+- Jackson or Gson for JSON serialization
+- java.nio.file for atomic writes (Files.write with ATOMIC_MOVE)
+- java.time.Instant for timestamps
+- File locking: FileChannel.lock() or Files.createFile() for lock file
+"""
