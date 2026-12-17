@@ -16,6 +16,11 @@ export function TrialList(): JSX.Element {
 
   useEffect(() => {
     const unsubscribe = store.subscribe(state => {
+      console.log('[TrialList] Store update:', {
+        trials: state.trials?.length,
+        levels: state.levels?.length,
+        progress: !!state.progress
+      });
       setTrials(state.trials);
       setLevels(state.levels);
       setProgress(state.progress);
@@ -26,7 +31,10 @@ export function TrialList(): JSX.Element {
     return unsubscribe;
   }, []);
 
+  console.log('[TrialList] Render:', { trials: trials.length, levels: levels.length, progress: !!progress });
+
   if (!trials.length || !levels.length || !progress) {
+    console.log('[TrialList] Early return - missing data');
     return <ul id="trial-list" />;
   }
 

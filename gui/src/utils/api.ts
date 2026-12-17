@@ -30,11 +30,11 @@ export interface Api {
   delete_note(note_id: number): Promise<{ ok: boolean }>;
   get_validation_hint(lang: string, trial_num: number): Promise<{ ok: boolean; hint: string }>;
 
-  // Database-aware methods (multi-user, require token) - return wrapped {ok: boolean, data: ...}
-  get_progress_db(token: string): Promise<{ ok: boolean; progress?: ProgressSummary; error?: string }>;
-  get_overview_db(token: string): Promise<{ ok: boolean; overview?: Overview; error?: string }>;
-  get_achievements_db(token: string, lang: string): Promise<{ ok: boolean; achievements: any[]; xp: number; rank: string; current_streak: number; longest_streak: number; error?: string }>;
-  get_notes_db(token: string): Promise<{ ok: boolean; notes: Note[]; error?: string }>;
+  // Database-aware methods (multi-user, require token) - return wrapped {ok: boolean, data: {ok: boolean, ...}}
+  get_progress_db(token: string): Promise<{ ok: boolean; data?: { ok: boolean; progress?: ProgressSummary; error?: string }; error?: string }>;
+  get_overview_db(token: string): Promise<{ ok: boolean; data?: { ok: boolean; overview?: Overview; error?: string }; error?: string }>;
+  get_achievements_db(token: string, lang: string): Promise<{ ok: boolean; data?: { ok: boolean; achievements: any[]; xp: number; rank: string; current_streak: number; longest_streak: number; error?: string }; error?: string }>;
+  get_notes_db(token: string): Promise<{ ok: boolean; data?: { ok: boolean; notes: Note[]; error?: string }; error?: string }>;
   add_note_db(token: string, title: string, content: string): Promise<{ ok: boolean; note?: Note; error?: string }>;
   delete_note_db(token: string, note_id: number): Promise<{ ok: boolean; error?: string }>;
   run_trial_structured_db(token: string, lang: string, trial_num: number, code: string): Promise<RunResult>;
@@ -146,6 +146,13 @@ export interface Overview {
   }>;
 }
 
+/** DB API responses are double-wrapped: {ok, data: {ok, ...}} */
+export interface DbResponse<T> {
+  ok: boolean;
+  data?: { ok: boolean } & T;
+  error?: string;
+}
+
 /** Helper to call the pywebview API with error handling */
 export async function callApi<T>(
   fn: () => Promise<T>,
@@ -161,4 +168,9 @@ export async function callApi<T>(
     console.error('API call failed:', e);
     return fallback;
   }
+}
+
+/** Extract inner data from DB response (double-wrapped: {ok, data: {ok, ...}}) */
+export function unwrapDbResponse<T>(response: DbResponse<T>): T | null {
+  return response.ok && response.data?.ok ? response.data as T : null;
 }

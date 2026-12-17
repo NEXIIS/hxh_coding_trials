@@ -1,15 +1,17 @@
 /** App initialization - loads all data from Python backend */
 
 import { store } from '../utils/state';
-import { callApi } from '../utils/api';
+import { callApi, unwrapDbResponse } from '../utils/api';
 import type { Trial, Level, ProgressSummary, Overview, CheckSetupResult } from '../types';
 
 export async function initializeApp(): Promise<void> {
+  console.log('[initializeApp] START - called');
   store.setState({ loading: true, error: null });
 
   try {
     // Check if we have a stored auth token
     const token = store.getState().authToken;
+    console.log('[initializeApp] authToken:', token ? 'present' : 'null');
 
     if (token) {
       // Validate session and load user profile
@@ -35,14 +37,25 @@ export async function initializeApp(): Promise<void> {
             callApi(() => window.pywebview.api.get_levels(), []),
             callApi(() => window.pywebview.api.get_progress_db(token), { ok: false, error: 'API unavailable' }),
             callApi(() => window.pywebview.api.get_overview_db(token), { ok: false, error: 'API unavailable' }),
-            callApi(() => window.pywebview.api.get_notes_db(token), { ok: true, notes: [] }),
-            callApi(() => window.pywebview.api.get_achievements_db(token, store.getState().selectedLang), { ok: true, achievements: [], xp: 0, rank: 'Applicant', current_streak: 0, longest_streak: 0 })
+            callApi(() => window.pywebview.api.get_notes_db(token), { ok: false, error: 'API unavailable' }),
+            callApi(() => window.pywebview.api.get_achievements_db(token, store.getState().selectedLang), { ok: false, error: 'API unavailable' })
           ]);
 
-          // Unwrap DB-aware responses (they return {ok: true, data: ...})
-          const progress = progressRes.ok ? progressRes.progress! : { python: { passed_trials: [], passed_count: 0, total: 0 }, c: { passed_trials: [], passed_count: 0, total: 0 }, java: { passed_trials: [], passed_count: 0, total: 0 } };
-          const overview = overviewRes.ok ? overviewRes.overview! : { per_language: {}, levels: [] };
-          const notes = notesRes.ok ? notesRes.notes : [];
+          // DEBUG: Log all responses
+          console.log('[initializeApp] DEBUG responses:', {
+            setup,
+            trialsCount: trials.length,
+            levelsCount: levels.length,
+            progressRes,
+            overviewRes,
+            notesRes,
+            achievementsRes
+          });
+
+          // Unwrap DB-aware responses (they return {ok: true, data: {ok: true, ...}})
+          const progress = unwrapDbResponse(progressRes)?.progress ?? { python: { passed_trials: [], passed_count: 0, total: 0 }, c: { passed_trials: [], passed_count: 0, total: 0 }, java: { passed_trials: [], passed_count: 0, total: 0 } };
+          const overview = unwrapDbResponse(overviewRes)?.overview ?? { per_language: {}, levels: [] };
+          const notes = unwrapDbResponse(notesRes)?.notes ?? [];
 
           store.setState({
             setup,
@@ -85,12 +98,14 @@ export async function initializeApp(): Promise<void> {
     store.setState({ loading: false });
 
   } catch (e) {
-    console.error('Initialization failed:', e);
+    console.error('[initializeApp] FAILED:', e);
     store.setState({
       loading: false,
-      error: 'Failed to initialize. Is the Python backend running?'
+      error: 'Failed to initialize. Is the Python backend running?',
+      showAuthModal: true
     });
   }
+  console.log('[initializeApp] END - setting initialized would happen in App.tsx');
 }
 
 async function loadTrialSolution(trialNum: number, token?: string): Promise<void> {

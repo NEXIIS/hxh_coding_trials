@@ -45,3 +45,36 @@ Thumbs.db
 build/
 dist/
 *.egg-info/
+
+# Node modules
+node_modules/
+
+# Vite cache
+gui/node_modules/.vite/
+
+# Test files and screenshots
+gui/*.png
+gui/test_*.py
+test_*.html
+test_*.md
+
+# Debug files
+debug_content.txt
+findings.json
+checker.py.backup
+checker.py.orig_backup
+
+# Documentation cache
+docs/cache/
+
+# Project files (generated)
+projects/
+solutions/c/trial_100.c
+solutions/c/trial_101.c
+solutions/c/trial_102.c
+solutions/java/Trial100.java
+solutions/java/Trial101.java
+solutions/java/Trial102.java
+
+# Claude config
+.claude/

@@ -61,7 +61,7 @@ class Api:
         for trial_num in ordered_trial_sequence():
             trial = TRIALS.get(trial_num, {})
             trials_list.append({
-                "trial_num": trial_num,
+                "num": trial_num,  # Changed from trial_num to match TypeScript Trial interface
                 "title": trial.get("title", f"Trial {trial_num}"),
                 "narrative": trial.get("narrative", ""),
                 "case_count": len(trial.get("cases", [])),
@@ -122,7 +122,15 @@ class Api:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(code)
-        return run_trial_structured(lang, trial_num, path)
+        result = run_trial_structured(lang, trial_num, path)
+        # Transform result to match frontend expectations (expected, stdout, hint at top level)
+        if result.get("ok") and "results" in result and result["results"]:
+            first_result = result["results"][0]
+            # Promote fields from first test case to top level for frontend compatibility
+            result = {**result, "expected": first_result.get("expected", ""),
+                      "stdout": first_result.get("actual", ""),
+                      "hint": first_result.get("hint", "")}
+        return result
 
     def get_levels(self):
         """Returns level metadata as a list (each item carries its own
@@ -295,7 +303,7 @@ class Api:
                 "passed_count": len(passed),
                 "total": len(TRIALS),
             }
-        return {"ok": True, "progress": summary}
+        return {"ok": True, "data": {"ok": True, "progress": summary}}
 
     def get_overview_db(self, token):
         """Get overview for authenticated user."""
@@ -303,7 +311,7 @@ class Api:
         if not user_id:
             return {"ok": False, "error": "Not authenticated"}
 
-        return {"ok": True, "overview": get_overview(user_id)}
+        return {"ok": True, "data": {"ok": True, "overview": get_overview(user_id)}}
 
     def get_achievements_db(self, token, lang):
         """Get achievements for authenticated user."""
@@ -319,11 +327,14 @@ class Api:
 
         return {
             "ok": True,
-            "achievements": achievements,
-            "xp": xp,
-            "rank": rank,
-            "current_streak": current_streak,
-            "longest_streak": longest_streak,
+            "data": {
+                "ok": True,
+                "achievements": achievements,
+                "xp": xp,
+                "rank": rank,
+                "current_streak": current_streak,
+                "longest_streak": longest_streak,
+            }
         }
 
     def get_notes_db(self, token):
@@ -333,7 +344,7 @@ class Api:
             return {"ok": False, "error": "Not authenticated"}
 
         notes = repos.get_notes(user_id)
-        return {"ok": True, "notes": notes}
+        return {"ok": True, "data": {"ok": True, "notes": notes}}
 
     def add_note_db(self, token, title, content):
         """Add note for authenticated user."""
@@ -342,7 +353,7 @@ class Api:
             return {"ok": False, "error": "Not authenticated"}
 
         note = repos.add_note(user_id, title, content)
-        return {"ok": note is not None, "note": note}
+        return {"ok": note is not None, "data": {"ok": note is not None, "note": note}}
 
     def delete_note_db(self, token, note_id):
         """Delete note for authenticated user."""
@@ -351,7 +362,7 @@ class Api:
             return {"ok": False, "error": "Not authenticated"}
 
         result = repos.delete_note(user_id, note_id)
-        return {"ok": result}
+        return {"ok": result, "data": {"ok": result}}
 
     def run_trial_structured_db(self, token, lang, trial_num, code):
         """Run trial for authenticated user."""
@@ -366,7 +377,16 @@ class Api:
             f.write(code)
 
         from engine.core import run_trial_structured
-        return run_trial_structured(lang, trial_num, path, user_id=user_id)
+        result = run_trial_structured(lang, trial_num, path, user_id=user_id)
+        # Transform result to match frontend expectations (expected, stdout, hint at top level)
+        if result.get("ok") and "results" in result and result["results"]:
+            first_result = result["results"][0]
+            # Promote fields from first test case to top level for frontend compatibility
+            result = {**result, "expected": first_result.get("expected", ""),
+                      "stdout": first_result.get("actual", ""),
+                      "hint": first_result.get("hint", "")}
+        # Wrap in double-wrapped format for consistency
+        return {"ok": True, "data": {"ok": True, **result}}
 
     def get_solution_db(self, token, lang, trial_num):
         """Get solution for authenticated user."""
@@ -383,7 +403,7 @@ class Api:
             return {"ok": False, "error": f"No starter file found at {path}",
                      "lesson": lesson, "locked": locked}
         with open(path, "r", encoding="utf-8") as f:
-            return {"ok": True, "code": f.read(), "lesson": lesson, "locked": locked}
+            return {"ok": True, "data": {"ok": True, "code": f.read(), "lesson": lesson, "locked": locked}}
 
     def list_projects_db(self, token):
         """List projects for authenticated user."""
@@ -429,7 +449,7 @@ class Api:
                         "max_attempts": p["max_attempts"],
                     }
                 result[lang].append({**p, **status})
-        return {"ok": True, "projects": result}
+        return {"ok": True, "data": {"ok": True, "projects": result}}
 
     def start_project_db(self, token, lang, project_id):
         """Start a capstone project for authenticated user."""

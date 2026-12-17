@@ -58,13 +58,16 @@ export function AuthModal(): JSX.Element | null {
       }
 
       if (result.ok && result.token) {
+        console.log('[AuthModal] Auth successful, token received');
         store.setAuthToken(result.token);
         store.setAuthError(null);
         store.setShowAuthModal(false);
 
         // Initialize app with new auth
+        console.log('[AuthModal] Calling initializeApp...');
         const { initializeApp } = await import('../hooks/useInitialization');
         await initializeApp();
+        console.log('[AuthModal] initializeApp completed');
       } else {
         setError(result.error || 'Authentication failed');
       }

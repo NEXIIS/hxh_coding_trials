@@ -20,11 +20,13 @@ export function App(): JSX.Element {
   const [currentTab, setCurrentTab] = useState<TabId>(store.getState().currentTab);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(store.getState().isAuthenticated);
+  const [user, setUser] = useState(store.getState().user);
 
   useEffect(() => {
     const unsubscribe = store.subscribe(state => {
       setCurrentTab(state.currentTab);
       setIsAuthenticated(state.isAuthenticated);
+      setUser(state.user);
       // Show onboarding if not completed and onboarding step > 0
       setShowOnboarding(!state.onboardingCompleted && state.onboardingStep > 0);
     });
@@ -33,11 +35,23 @@ export function App(): JSX.Element {
 
   // Initialize app data on mount
   useEffect(() => {
+    console.log('[App] useEffect for initializeApp running - MOUNT');
+    document.title = 'Hunter Exam -- MOUNTING';
     let mounted = true;
+    console.log('[App] Calling initializeApp...');
     initializeApp().then(() => {
+      console.log('[App] initializeApp promise resolved');
+      document.title = 'Hunter Exam -- INIT DONE';
       if (mounted) setInitialized(true);
+    }).catch(e => {
+      console.error('[App] initializeApp failed:', e);
+      document.title = 'Hunter Exam -- INIT ERROR';
+      if (mounted) setInitialized(true); // Still set initialized to show auth modal
     });
-    return () => { mounted = false; };
+    return () => {
+      console.log('[App] useEffect cleanup');
+      mounted = false;
+    };
   }, []);
 
   if (!initialized) {
@@ -65,7 +79,7 @@ export function App(): JSX.Element {
       <aside id="sidebar">
         <header id="sidebar-header">
           <h1>HUNTER EXAM</h1>
-          {isAuthenticated && (
+          {isAuthenticated && user && (
             <div id="user-profile" style={{
               marginTop: '12px',
               padding: '12px',
@@ -76,13 +90,13 @@ export function App(): JSX.Element {
             }}>
               <div style={{ color: 'var(--muted)', marginBottom: '4px' }}>CURRENT HUNTER</div>
               <div style={{ fontWeight: 'bold', color: 'var(--text)' }}>
-                {store.getState().user?.username}
+                {user.username}
               </div>
               <div style={{ color: 'var(--muted)', marginTop: '4px' }}>
-                Rank: {store.getState().user?.rank} | XP: {store.getState().user?.xp}
+                Rank: {user.rank} | XP: {user.xp}
               </div>
               <div style={{ color: 'var(--muted)', fontSize: '11px', marginTop: '4px' }}>
-                Streak: {store.getState().user?.daily_streak} day(s)
+                Streak: {user.daily_streak} day(s)
               </div>
               <button
                 onClick={async () => {

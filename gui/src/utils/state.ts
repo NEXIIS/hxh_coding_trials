@@ -92,6 +92,14 @@ class Store {
   }
 
   setState(partial: Partial<AppState>): void {
+    console.log('[Store] setState called with:', Object.keys(partial),
+      partial.loading !== undefined ? 'loading=' + partial.loading : '',
+      partial.trials !== undefined ? 'trials=' + partial.trials?.length : '',
+      partial.levels !== undefined ? 'levels=' + partial.levels?.length : '',
+      partial.progress !== undefined ? 'progress=' + !!partial.progress : '',
+      partial.showAuthModal !== undefined ? 'showAuthModal=' + partial.showAuthModal : '',
+      partial.authToken !== undefined ? 'authToken=' + (partial.authToken ? 'set' : 'null') : '',
+      partial.isAuthenticated !== undefined ? 'isAuthenticated=' + partial.isAuthenticated : '');
     this.state = { ...this.state, ...partial };
     this.listeners.forEach(l => l(this.state));
   }
@@ -169,6 +177,8 @@ class Store {
     const token = localStorage.getItem('hxh_auth_token');
     if (token) {
       this.setState({ authToken: token, isAuthenticated: true });
+    } else {
+      this.setState({ showAuthModal: true });
     }
   }
 }

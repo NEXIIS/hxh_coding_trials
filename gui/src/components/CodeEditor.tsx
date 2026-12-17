@@ -208,17 +208,19 @@ async function handleRun() {
 
   store.setState({ loading: true, error: null });
 
-  const { callApi } = await import('../utils/api');
+  const { callApi, unwrapDbResponse } = await import('../utils/api');
 
-  let result;
+  let result: any;
   if (token) {
-    // Use DB-aware method for authenticated users
-    result = await callApi(
+    // Use DB-aware method for authenticated users (returns double-wrapped response)
+    const dbResponse = await callApi(
       () => window.pywebview.api.run_trial_structured_db(token, state.selectedLang, trialNum, state.editorCode),
       { ok: false, error: 'API unavailable' }
     );
+    // Unwrap double-wrapped response: {ok: true, data: {ok: true, ...}}
+    result = unwrapDbResponse(dbResponse as any) ?? dbResponse;
   } else {
-    // Use legacy file-based method
+    // Use legacy file-based method (single-wrapped)
     result = await callApi(
       () => window.pywebview.api.save_and_run(state.selectedLang, trialNum, state.editorCode),
       { ok: false, error: 'API unavailable' }
@@ -228,24 +230,26 @@ async function handleRun() {
   store.setState({
     loading: false,
     lastResult: result,
-    error: result.error || null
+    error: result?.error || null
   });
 
   // Refresh progress if trial was newly passed
-  if (result.newly_passed) {
+  if (result?.newly_passed) {
     await refreshProgress(token || undefined);
   }
 }
 
 async function refreshProgress(token?: string) {
-  const { callApi } = await import('../utils/api');
+  const { callApi, unwrapDbResponse } = await import('../utils/api');
+
+  // Refresh trial progress
   let progress;
   if (token) {
     const res = await callApi(
       () => window.pywebview.api.get_progress_db(token),
       { ok: false, error: 'API unavailable' }
     );
-    progress = res.ok ? res.progress : null;
+    progress = unwrapDbResponse(res)?.progress ?? null;
   } else {
     progress = await callApi(
       () => window.pywebview.api.get_progress(),
@@ -254,6 +258,17 @@ async function refreshProgress(token?: string) {
   }
   if (progress) {
     store.setState({ progress });
+  }
+
+  // Also refresh user profile (XP, rank, streak) if authenticated
+  if (token) {
+    const userRes = await callApi(
+      () => window.pywebview.api.get_user_profile(token),
+      { ok: false }
+    );
+    if (userRes.ok && userRes.user) {
+      store.setUser(userRes.user);
+    }
   }
 }
 

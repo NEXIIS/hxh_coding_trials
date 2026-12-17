@@ -20,6 +20,9 @@ from api import Api
 
 
 def main():
+    # Enable remote debugging for Playwright/CDP connection
+    webview.settings['REMOTE_DEBUGGING_PORT'] = 9222
+
     gui_dir = os.path.dirname(os.path.abspath(__file__))
 
     # Check for built dist directory first (production), fallback to source (dev)
