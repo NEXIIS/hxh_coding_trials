@@ -125,6 +125,56 @@ __all__ = [
 ]
 
 
+def print_welcome(user_id=None):
+    """Print welcome message for new users introducing the Level 0 primer."""
+    overview = get_overview(user_id)
+
+    # Check if user is brand new (no trials passed in any language)
+    total_passed = sum(info['passed_count'] for info in overview["per_language"].values())
+
+    if total_passed == 0:
+        print("""
+╔═══════════════════════════════════════════════════════════════════╗
+║                    WELCOME TO THE HUNTER EXAM                     ║
+║                   HxH Coding Trials — Primer                      ║
+╚═══════════════════════════════════════════════════════════════════╝
+
+You're about to take the Hunter Exam. But first — the basics.
+
+┌─────────────────────────────────────────────────────────────────┐
+│  LEVEL 0: HEavens Arena — Floor 0 (The Primer)                 │
+│  ─────────────────────────────────────────────────────────────  │
+│  Trial 100: License Photo        →  print / printf / println   │
+│  Trial 101: Nen Type             →  variables & assignment     │
+│  Trial 102: First Applicant      →  reading input              │
+│  Trial 103: First Error          →  reading error messages     │
+│  Trial 104: Hunter Notes         →  writing comments           │
+└─────────────────────────────────────────────────────────────────┘
+
+These 5 trials teach the absolute fundamentals — the same concepts
+in Python, C, and Java. Complete them to unlock Level 1.
+
+🎯 YOUR FIRST STEP:
+   Choose a language and run Trial 100:
+
+   python checker.py --lang python --trial 100
+   python checker.py --lang c --trial 100
+   python checker.py --lang java --trial 100
+
+📚 Each trial includes a beginner-friendly lesson explaining the
+   concept, syntax, common mistakes, and WHY it matters.
+
+🔓 Progress is sequential — pass Trial 100 to unlock 101, etc.
+   Level 1 (Trial 1: Roll Call) unlocks after Trial 104.
+
+Type 'python checker.py --progress' anytime to see your status.
+""")
+    else:
+        # Show brief welcome back with current status
+        print(f"Welcome back! You've passed {total_passed} trial(s) so far.")
+        print_about(user_id)
+
+
 def print_about(user_id=None):
     overview = get_overview(user_id)
     print("=== About / Your Progress ===\n")
@@ -582,9 +632,22 @@ def main():
         print(notes)
         return
 
-    if args.check_setup or not (args.lang and args.trial):
+    if args.check_setup:
         check_setup()
-        if not (args.lang and args.trial):
+        return
+
+    if args.about:
+        print_welcome(user_id)
+        return
+
+    if not (args.lang and args.trial):
+        # No specific command - show welcome for new users, help for returning
+        overview = get_overview(user_id)
+        total_passed = sum(info['passed_count'] for info in overview["per_language"].values())
+        if total_passed == 0:
+            print_welcome(user_id)
+        else:
+            check_setup()
             print("Run again with --lang <python|c|java> --trial <number> "
                   "to attempt a trial, --progress for status, --about for "
                   "your level, --notes for saved notes, --achievements for "
@@ -599,7 +662,7 @@ def main():
             print("  --login <user> <pass>     Login")
             print("  --logout                  Logout")
             print("  --whoami                  Show current user")
-            return
+        return
 
     solution_path = solution_path_for(args.lang, args.trial)
     run_trial(args.lang, args.trial, solution_path, user_id)

@@ -64,11 +64,14 @@ class TestProjectUnlocking:
         # Mock progress with level 10 complete
         # Level 10 has trial 19, and all previous levels must be complete too
         # Let's create progress with all trials up to level 10
+        # Note: Level 0 now has trials 100-104 (5 trials)
         progress = {
             "python": {
                 "100": {"passed_at": "2024-01-01T00:00:00Z"},
                 "101": {"passed_at": "2024-01-01T00:00:00Z"},
                 "102": {"passed_at": "2024-01-01T00:00:00Z"},
+                "103": {"passed_at": "2024-01-01T00:00:00Z"},
+                "104": {"passed_at": "2024-01-01T00:00:00Z"},
                 "1": {"passed_at": "2024-01-01T00:00:00Z"},
                 "2": {"passed_at": "2024-01-01T00:00:00Z"},
                 "3": {"passed_at": "2024-01-01T00:00:00Z"},

@@ -1,0 +1,113 @@
+[metadata]
+trial_num = 103
+title = "Trial 103: First Error"
+trial_type = "debugging"
+level = 0
+
+[narrative]
+text = """The examiner hands you a broken license. The code has a syntax error — find it and fix it.
+Broken code:
+    print("Hunter License")
+    print("Issued")
+
+Error message:
+    SyntaxError: unterminated string literal (detected at line 1)
+
+Fix the missing quote and print exactly: "Hunter License Issued" \""""
+
+[lesson]
+python = """
+🎯 **What you're learning:** Reading error messages — your most important debugging skill.
+
+💡 **The concept:** **Syntax errors** happen when code violates Python's grammar rules. The interpreter *cannot run* your code until syntax is valid. The error message is your friend — it tells you **what** went wrong and **where**.
+
+🔑 **Anatomy of a SyntaxError:**
+```
+  File "trial_102.py", line 1
+    print("Hunter License)
+                      ^
+SyntaxError: unterminated string literal (detected at line 1)
+```
+- **File & line number** — where to look
+- **Code snippet** — the problematic line with `^` pointing to the issue
+- **Error type** — `SyntaxError`, `IndentationError`, etc.
+- **Description** — "unterminated string literal" = missing closing quote
+
+✅ **Fixed code:**
+```python
+print("Hunter License")
+print("Issued")
+```
+Both strings now have matching opening and closing quotes.
+
+🐛 **Common syntax errors:**
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `SyntaxError: unterminated string literal` | Missing `"` or `'` | Add closing quote |
+| `SyntaxError: unmatched ')'` | Extra or missing parenthesis | Count `(` and `)` |
+| `IndentationError: expected an indented block` | Missing indentation after `:` | Add 4 spaces |
+| `SyntaxError: invalid syntax` | Catch-all for confused parser | Check line above too |
+
+💭 **Pro tip:** The line number in the error is where Python *noticed* the problem. The actual mistake is often on that line or the **previous line**. Read carefully!
+
+💭 **Why this matters:** You will make syntax errors constantly. Learning to read them fast turns frustration into flow. Every expert was once confused by `SyntaxError`.
+"""
+
+c = """
+🎯 **What you're learning:** Reading C compiler errors — they're verbose but precise.
+
+💡 **The concept:** C compiler (gcc) stops at the first error it can't recover from. Error format:
+```
+trial_102.c:5:15: error: expected ';' before '}' token
+     }
+               ^
+```
+- **File:line:column** — exact location
+- **`error:`** vs `warning:` — errors stop compilation; warnings don't
+- **Message** — what the compiler expected vs found
+- **Code context** with `^` pointer
+
+🐛 **Common C errors:**
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `expected ';' before '}' token` | Missing semicolon before `}` | Add `;` to previous line |
+| `expected declaration or statement at end of input` | Missing closing `}` | Count `{` and `}` |
+| `undeclared identifier` | Variable used before declaration | Declare with type first |
+| `format '%d' expects argument of type 'int'` | printf format/argument mismatch | Match `%d` with int, `%s` with string |
+
+💭 **Pro tip:** Fix the **first** error only, then recompile. Later errors are often cascading ghosts caused by the first one.
+"""
+
+java = """
+🎯 **What you're learning:** Reading Java compiler errors — they point to exact line and column.
+
+💡 **The concept:** `javac` compiles `.java` to `.class`. Error format:
+```
+Trial102.java:5: error: ';' expected
+        }
+         ^
+```
+- **File:line** — location
+- **`error:`** — compilation stops
+- **Message** — what was expected
+- **Code with `^`** — exact spot
+
+🐛 **Common Java errors:**
+| Error | Cause | Fix |
+|-------|-------|-----|
+| `';' expected` | Missing semicolon | Add `;` at end of statement |
+| `class, interface, or enum expected` | Code outside class | Put all code inside `class Name { }` |
+| `cannot find symbol` | Typo in variable/method name | Check spelling, scope |
+| `unclosed string literal` | Missing `"` on same line | Strings can't span lines in Java |
+
+💭 **Pro tip:** Java requires `public class FileName` to match the filename. `Trial102.java` must contain `public class Trial102`.
+"""
+
+[[cases]]
+stdin = ""
+expected = "Hunter License Issued"
+
+[validation_hints]
+python = "Check for matching quotes on every string. Every ( needs a )."
+c = "Check for semicolons at end of statements. Every { needs a }."
+java = "Check for semicolons. Every { needs a }. Class name must match filename."

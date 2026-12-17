@@ -404,6 +404,11 @@ def show_progress_db(user_id: int) -> None:
         return
 
     total = len(TRIALS)
+
+    # Get Level 0 trial numbers
+    level0_trials = LEVELS.get(0, {}).get("trials", [])
+    level0_total = len(level0_trials)
+
     print("=== Progress ===\n")
     for lang in ["python", "c", "java"]:
         progress = repos.get_trial_progress(user_id, lang)
@@ -416,6 +421,15 @@ def show_progress_db(user_id: int) -> None:
         xp = get_total_xp_db(user_id, lang)
         rank = get_rank_db(user_id)
         current_streak, _ = get_streak_db(user_id)
+
+        # Show Level 0 primer progress if not complete
+        if level0_total > 0:
+            level0_passed = sum(1 for t in level0_trials if t in progress or str(t) in progress)
+            if level0_passed < level0_total:
+                primer_bar_len = 15
+                primer_filled = int(primer_bar_len * level0_passed / level0_total) if level0_total else 0
+                primer_bar = "▓" * primer_filled + "░" * (primer_bar_len - primer_filled)
+                print(f"{lang:8s} Primer: [{primer_bar}] {level0_passed}/{level0_total}  (Level 0)")
 
         print(f"{lang:8s} [{bar}] {passed}/{total}  ({pct}%)  XP: {xp}  Rank: {rank}  Streak: {current_streak}")
     print()
@@ -532,9 +546,15 @@ def show_progress(user_id: int | None = None):
 
     progress = load_progress()
     total = len(TRIALS)
+
+    # Get Level 0 trial numbers
+    level0_trials = LEVELS.get(0, {}).get("trials", [])
+    level0_total = len(level0_trials)
+
     print("=== Progress ===\n")
     for lang in ["python", "c", "java"]:
-        passed = len([k for k in progress.get(lang, {}) if k != "_streak"])
+        lang_progress = progress.get(lang, {})
+        passed = len([k for k in lang_progress if k != "_streak"])
         bar_len = 20
         filled = int(bar_len * passed / total) if total else 0
         bar = "#" * filled + "-" * (bar_len - filled)
@@ -543,6 +563,15 @@ def show_progress(user_id: int | None = None):
         xp = get_total_xp(lang, progress)
         rank = get_rank(xp)
         current_streak, longest_streak = get_streak(lang, progress)
+
+        # Show Level 0 primer progress if not complete
+        if level0_total > 0:
+            level0_passed = sum(1 for t in level0_trials if str(t) in lang_progress or t in lang_progress)
+            if level0_passed < level0_total:
+                primer_bar_len = 15
+                primer_filled = int(primer_bar_len * level0_passed / level0_total) if level0_total else 0
+                primer_bar = "▓" * primer_filled + "░" * (primer_bar_len - primer_filled)
+                print(f"{lang:8s} Primer: [{primer_bar}] {level0_passed}/{level0_total}  (Level 0)")
 
         print(f"{lang:8s} [{bar}] {passed}/{total}  ({pct}%)  XP: {xp}  Rank: {rank}  Streak: {current_streak} (best: {longest_streak})")
     print()

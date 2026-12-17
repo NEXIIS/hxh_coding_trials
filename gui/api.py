@@ -68,13 +68,26 @@ class Api:
         """Returns {"python": {"1": {...}, "3": {...}}, "c": {...}, "java": {...}}
         plus a computed summary per language."""
         raw = load_progress()
+        level0_trials = LEVELS.get(0, {}).get("trials", [])
+        level0_total = len(level0_trials)
         summary = {}
         for lang in ["python", "c", "java"]:
-            passed = [n for n in raw.get(lang, {}) if n.isdigit()]
+            lang_raw = raw.get(lang, {})
+            passed = [n for n in lang_raw if n.isdigit()]
+            passed_count = len(passed)
+
+            # Level 0 primer progress
+            level0_passed = sum(1 for t in level0_trials if str(t) in lang_raw or t in lang_raw)
+
             summary[lang] = {
                 "passed_trials": [int(n) for n in passed],
-                "passed_count": len(passed),
+                "passed_count": passed_count,
                 "total": len(TRIALS),
+                "primer": {
+                    "passed": level0_passed,
+                    "total": level0_total,
+                    "complete": level0_passed >= level0_total,
+                } if level0_total > 0 else None,
             }
         return summary
 
@@ -140,6 +153,38 @@ class Api:
         """Stats for an About/progress view: level and pass count per
         language, plus the full level roadmap."""
         return get_overview()
+
+    def get_welcome(self):
+        """Returns welcome message for new users (total passed == 0)."""
+        overview = get_overview()
+        total_passed = sum(info['passed_count'] for info in overview["per_language"].values())
+
+        if total_passed == 0:
+            return {
+                "show_welcome": True,
+                "message": """Welcome to the Hunter Exam!
+
+You're about to begin your journey. But first — the basics.
+
+**LEVEL 0: Heavens Arena — Floor 0 (The Primer)**
+  Trial 100: License Photo     →  print / printf / println
+  Trial 101: Nen Type          →  variables & assignment
+  Trial 102: First Applicant   →  reading input
+  Trial 103: First Error       →  reading error messages
+  Trial 104: Hunter Notes      →  writing comments
+
+These 5 trials teach the absolute fundamentals in Python, C, and Java.
+Complete them to unlock Level 1 (Trial 1: Roll Call).
+
+**Your first step:** Select a language and start Trial 100.
+
+Each trial includes a beginner-friendly lesson explaining the concept,
+syntax, common mistakes, and WHY it matters. Progress is sequential —
+pass Trial 100 to unlock 101, and so on.""",
+                "primer_trials": [100, 101, 102, 103, 104],
+                "next_unlock": 1
+            }
+        return {"show_welcome": False}
 
     def list_notes(self):
         return load_notes()
@@ -288,14 +333,26 @@ class Api:
         if not user_id:
             return {"ok": False, "error": "Not authenticated"}
 
+        level0_trials = LEVELS.get(0, {}).get("trials", [])
+        level0_total = len(level0_trials)
         summary = {}
         for lang in ["python", "c", "java"]:
             progress = repos.get_trial_progress(user_id, lang)
             passed = [k for k, v in progress.items() if v.get("passed")]
+            passed_count = len(passed)
+
+            # Level 0 primer progress
+            level0_passed = sum(1 for t in level0_trials if t in passed or str(t) in passed)
+
             summary[lang] = {
                 "passed_trials": [int(n) for n in passed],
-                "passed_count": len(passed),
+                "passed_count": passed_count,
                 "total": len(TRIALS),
+                "primer": {
+                    "passed": level0_passed,
+                    "total": level0_total,
+                    "complete": level0_passed >= level0_total,
+                } if level0_total > 0 else None,
             }
         return {"ok": True, "data": {"ok": True, "progress": summary}}
 

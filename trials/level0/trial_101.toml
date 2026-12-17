@@ -5,18 +5,88 @@ trial_type = "variables"
 level = 0
 
 [narrative]
-text = """Every Hunter has a Nen type. Declare your power level as a variable: power = 10. Then print exactly: "Nen Power: 10""""
+text = """Every Hunter has a Nen type. Declare your power level as a variable: power = 10. Then print exactly: "Nen Power: 10\""""
 
 [lesson]
-python = "Store a number in a variable: power = 10. Print it with a label: print(\"Nen Power:\", power) -- Python adds the space after the colon."
-c = "Declare with a type: int power = 10; Print with printf: printf(\"Nen Power: %d\\n\", power); -- %d is the placeholder for an integer."
-java = "Declare with a type: int power = 10; Print by combining: System.out.println(\"Nen Power: \" + power); -- the + joins text and numbers."
+python = """
+🎯 **What you're learning:** Variables — named boxes that store values. This is how programs remember things.
+
+💡 **The concept:** `power = 10` creates a variable named `power` and puts the number `10` inside it. Later, saying `power` gives you back `10`.
+
+🔑 **Key syntax:**
+- `name = value` — assignment. The `=` means "store the right side in the left side" (not mathematical equality!)
+- Variable names: letters, numbers, underscores (`_`), cannot start with a number
+- Python figures out the type automatically (`int`, `float`, `str`, etc.) — this is **dynamic typing**
+
+✅ **Correct:**
+```python
+power = 10
+print("Nen Power:", power)
+```
+The comma in `print("Nen Power:", power)` adds a space automatically.
+
+❌ **Wrong:** `10 = power` — left side must be a variable name
+❌ **Wrong:** `power = "10"` — this stores TEXT "10", not the NUMBER 10 (different type!)
+
+🐛 **Common mistake:** Using a variable before assigning it. `print(power)` before `power = 10` gives `NameError: name 'power' is not defined`.
+
+💭 **Why this matters:** Variables let you write code once that works with different data. Change `power = 10` to `power = 9000` and the print still works!
+"""
+
+c = """
+🎯 **What you're learning:** Variables in C — you must declare the **type** before using them (static typing).
+
+💡 **The concept:** `int power = 10;` means "create an integer variable named `power` with value `10`." The `int` keyword tells C how much memory to reserve and how to interpret the bits.
+
+🔑 **Key syntax:**
+- `type name = value;` — type first, then name, then optional `= value`, then **semicolon**
+- Common types: `int` (whole numbers), `float` (decimals), `double` (precise decimals), `char` (single character)
+- `%d` in `printf` is a **format specifier** — placeholder for an integer. The value of `power` replaces `%d`.
+
+✅ **Correct:**
+```c
+int power = 10;
+printf("Nen Power: %d\\n", power);
+```
+
+❌ **Wrong:** `power = 10;` — missing type declaration
+❌ **Wrong:** `int power = 10` — missing semicolon
+❌ **Wrong:** `int power = "10";` — cannot assign string to int variable
+
+🐛 **Common mistake:** Forgetting `&` in `scanf` later (not needed for printf). Also: `%d` expects an int — passing a float gives weird output.
+
+💭 **Why this matters:** C's static typing catches bugs at compile time. The compiler knows `power` is an integer and won't let you accidentally put text in it.
+"""
+
+java = """
+🎯 **What you're learning:** Variables in Java — also statically typed, similar to C but object-oriented.
+
+💡 **The concept:** `int power = 10;` declares an integer variable. Java's `int` is a **primitive type** (not an object) — efficient, fixed size (32-bit signed).
+
+🔑 **Key syntax:**
+- `type name = value;` — same pattern as C: type, name, optional assignment, semicolon
+- `System.out.println("Nen Power: " + power);` — the `+` operator **concatenates** (joins) strings. When one side is a string, Java converts the other side to string automatically.
+
+✅ **Correct:**
+```java
+int power = 10;
+System.out.println("Nen Power: " + power);
+```
+
+❌ **Wrong:** `power = 10;` — missing type
+❌ **Wrong:** `int power = 10` — missing semicolon
+❌ **Wrong:** `String power = 10;` — type mismatch (int vs String)
+
+🐛 **Common mistake:** `println("Nen Power: " + power)` where `power` is an object — calls `toString()`. For primitives like `int`, Java auto-boxes. Also: `+` is left-associative, so `"A" + 1 + 2` = `"A12"` not `"A3"`!
+
+💭 **Why this matters:** Java's type system prevents entire categories of runtime errors. The `+` for string concatenation is a convenience — but remember it converts numbers to strings!
+"""
 
 [[cases]]
 stdin = ""
 expected = "Nen Power: 10"
 
 [validation_hints]
-python = "Assign with = : name = value. Print with print(\"Label:\", variable)"
+python = "Assign with = : name = value. Print with print(\"Label:\", variable) — comma adds space."
 c = "Declare with type: int name = value; Print with printf(\"Label: %d\\n\", name);"
 java = "Declare with type: int name = value; Print with System.out.println(\"Label: \" + name);"

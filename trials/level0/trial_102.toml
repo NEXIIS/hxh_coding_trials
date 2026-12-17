@@ -5,12 +5,92 @@ trial_type = "input"
 level = 0
 
 [narrative]
-text = """An examiner reads your number. Read one number from input and print exactly: "Applicant Number: " followed by the number you read."""
+text = """An examiner reads your number. Read one number from input and print exactly: "Applicant Number: " followed by the number you read.\""""
 
 [lesson]
-python = "Read a number: n = int(input()). Print: print(\"Applicant Number:\", n)"
-c = "Read with scanf: int n; scanf(\"%d\", &n); Print: printf(\"Applicant Number: %d\\n\", n);"
-java = "Read with Scanner: Scanner sc = new Scanner(System.in); int n = sc.nextInt(); Print: System.out.println(\"Applicant Number: \" + n);"
+python = """
+🎯 **What you're learning:** Reading input from the user — making your program interactive.
+
+💡 **The concept:** `input()` pauses your program and waits for the user to type something and press Enter. It returns **text** (a string). `int(...)` converts that text to a number.
+
+🔑 **Key syntax:**
+- `input()` — reads a line of text from keyboard, returns string
+- `int(...)` — converts string to integer (whole number)
+- `n = int(input())` — read, convert, and store in variable `n` all in one line
+
+✅ **Correct:**
+```python
+n = int(input())
+print("Applicant Number:", n)
+```
+
+❌ **Wrong:** `n = input()` — `n` would be text "404", not number 404. Print would show: `Applicant Number: 404` (same visually but different type!)
+❌ **Wrong:** `int(input())` without saving — the number is read but lost immediately
+
+🐛 **Common mistake:** User types non-number (like "abc"). `int("abc")` raises `ValueError: invalid literal for int() with base 10: 'abc'`. In real programs, you'd handle this with try/except.
+
+💭 **Why this matters:** Programs that can't read input are calculators, not tools. `input()` is how your code listens.
+"""
+
+c = """
+🎯 **What you're learning:** Reading input in C — more manual, but teaches you how computers actually work.
+
+💡 **The concept:** `scanf("%d", &n);` reads formatted input. `%d` says "expect an integer." `&n` is the **address of** variable `n` — where to store the result. This is a **pointer** (memory address).
+
+🔑 **Key syntax:**
+- `int n;` — declare variable first (uninitialized, contains garbage)
+- `scanf("%d", &n);` — read integer, store at address of `n`
+- `&` (ampersand) = "address of" operator. **Required** for scanf! Without it, C writes to random memory.
+- `%d` — format specifier for integer (same as printf)
+
+✅ **Correct:**
+```c
+int n;
+scanf("%d", &n);
+printf("Applicant Number: %d\\n", n);
+```
+
+❌ **Wrong:** `scanf("%d", n);` — missing `&` = undefined behavior (crash or silent corruption)
+❌ **Wrong:** `scanf("%d", &n)` — missing semicolon
+❌ **Wrong:** User types "abc" — scanf fails, `n` unchanged (garbage). Check return value: `if (scanf("%d", &n) != 1) { /* error */ }`
+
+🐛 **Common mistake:** Forgetting `&` is the #1 C beginner bug. Also: leftover newline in buffer can cause issues with later `scanf` or `getchar`.
+
+💭 **Why this matters:** `&n` exposes memory addresses — the foundation of pointers, arrays, and C's power. You're not just coding; you're managing memory.
+"""
+
+java = """
+🎯 **What you're learning:** Reading input in Java — uses a Scanner object (object-oriented approach).
+
+💡 **The concept:** `Scanner` is a class that parses input. `new Scanner(System.in)` creates one connected to standard input (keyboard). `sc.nextInt()` reads the next integer.
+
+🔑 **Key syntax:**
+- `import java.util.Scanner;` — required at top of file (Scanner is in java.util package)
+- `Scanner sc = new Scanner(System.in);` — create scanner object
+- `int n = sc.nextInt();` — read next token as integer, store in `n`
+- `System.out.println("Applicant Number: " + n);` — print with concatenation
+
+✅ **Correct:**
+```java
+import java.util.Scanner;
+
+public class Trial02 {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        System.out.println("Applicant Number: " + n);
+    }
+}
+```
+
+❌ **Wrong:** Missing `import java.util.Scanner;` — "cannot find symbol"
+❌ **Wrong:** `Scanner sc = new Scanner();` — must pass `System.in`
+❌ **Wrong:** User types "abc" — throws `InputMismatchException`. Handle with `sc.hasNextInt()` check.
+
+🐛 **Common mistake:** After `nextInt()`, the newline stays in buffer. If you later call `nextLine()`, it reads empty string. Fix: call `sc.nextLine()` after `nextInt()` to consume the newline.
+
+💭 **Why this matters:** Java's Scanner is an object with state. This pattern (create object → call methods) is everywhere in Java. Also: `System.in` is an InputStream — the raw byte stream.
+"""
 
 [[cases]]
 stdin = "404\n"

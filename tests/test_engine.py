@@ -358,6 +358,8 @@ class TestCurrentLevel:
                 "100": {},  # Level 0
                 "101": {},  # Level 0
                 "102": {},  # Level 0
+                "103": {},  # Level 0
+                "104": {},  # Level 0
                 "1": {},    # Level 1
                 "2": {},    # Level 2
                 "3": {},    # Level 3
