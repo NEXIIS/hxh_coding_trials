@@ -63,18 +63,18 @@ jobs:
         run: |
           python checker.py --check-setup
           python -c "
-            import checker
-            for lang in ['python', 'c', 'java']:
-                for trial_num in sorted(checker.TRIALS.keys()):
-                    # Just verify trial definitions are valid
-                    trial = checker.TRIALS[trial_num]
-                    assert 'cases' in trial
-                    assert len(trial['cases']) > 0
-                    for case in trial['cases']:
-                        assert 'stdin' in case
-                        assert 'expected' in case
-            print('All trial definitions valid')
-          "
+import checker
+for lang in ['python', 'c', 'java']:
+    for trial_num in sorted(checker.TRIALS.keys()):
+        # Just verify trial definitions are valid
+        trial = checker.TRIALS[trial_num]
+        assert 'cases' in trial
+        assert len(trial['cases']) > 0
+        for case in trial['cases']:
+            assert 'stdin' in case
+            assert 'expected' in case
+print('All trial definitions valid')
+"
 
   lint:
     runs-on: ubuntu-latest
