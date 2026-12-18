@@ -14,11 +14,14 @@ import sys
 # what directory the GUI is launched from.
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from engine import auth
+from engine import repositories as repos
 from engine.core import (
     LEVELS,
     TRIALS,
     add_note,
     check_setup,
+    current_level,
     delete_note,
     get_overview,
     get_validation_hint,
@@ -29,24 +32,15 @@ from engine.core import (
     previous_trial_in_sequence,
     run_trial_structured,
     solution_path_for,
-    get_achievements,
-    get_total_xp,
-    get_rank,
-    get_streak,
-    current_level,
-    show_progress,
 )
 from engine.projects import (
     get_project,
     get_project_status,
     list_projects,
     load_project_progress,
-    save_project_progress,
     start_project,
     submit_project,
 )
-from engine import auth
-from engine import repositories as repos
 
 
 class Api:
@@ -167,9 +161,6 @@ class Api:
 
     def list_projects(self):
         """List all capstone projects with status for all languages."""
-        from engine.core import load_progress
-
-        progress = load_progress()
         projects = list_projects()
 
         result = {}
@@ -319,7 +310,7 @@ class Api:
         if not user_id:
             return {"ok": False, "error": "Not authenticated"}
 
-        from engine.core import get_achievements_db, get_total_xp_db, get_rank_db, get_streak_db
+        from engine.core import get_achievements_db, get_rank_db, get_streak_db, get_total_xp_db
         achievements = get_achievements_db(user_id, lang)
         xp = get_total_xp_db(user_id, lang)
         rank = get_rank_db(user_id)
@@ -411,8 +402,6 @@ class Api:
         if not user_id:
             return {"ok": False, "error": "Not authenticated"}
 
-        from engine.core import load_progress, current_level
-        from engine.projects import is_project_unlocked, get_project
         from engine import repositories as repos
 
         projects = list_projects()
@@ -458,7 +447,6 @@ class Api:
             return {"ok": False, "error": "Not authenticated"}
 
         from engine.projects import get_project, start_project
-        from engine.core import current_level
 
         project = get_project(project_id)
         if not project:

@@ -1,17 +1,17 @@
 // Trial 21: The Triangle Formation
-// Read a number n. Print a triangle of asterisks: n lines total, one
-// asterisk on the first line, two on the second, and so on, with line i
-// showing exactly i asterisks and nothing else, up through line n.
-// Example: input 3 ->
-//   *
-//   **
-//   ***
+// Read n, print triangle of asterisks with n lines.
 
 #include <stdio.h>
 
 int main() {
-    // Your code goes below this line:
-
+    int n;
+    scanf("%d", &n);
+    for (int i = 1; i <= n; i++) {
+        for (int j = 0; j < i; j++) {
+            printf("*");
+        }
+        printf("\n");
+    }
 
     return 0;
 }

@@ -1,14 +1,21 @@
 // Trial 17: The Password Vault
-// Read a password. Print exactly "Strong" if it's at least 8 characters
-// long AND contains at least one digit (0-9); otherwise print exactly
-// "Weak".
+// Read password, check if >= 8 chars AND contains digit, print "Strong" or "Weak".
 
 #include <stdio.h>
 #include <string.h>
 
 int main() {
-    // Your code goes below this line:
-
+    char pw[100];
+    scanf("%s", pw);
+    int has_digit = 0;
+    for (int i = 0; i < strlen(pw); i++) {
+        if (pw[i] >= '0' && pw[i] <= '9') has_digit = 1;
+    }
+    if (strlen(pw) >= 8 && has_digit) {
+        printf("Strong\n");
+    } else {
+        printf("Weak\n");
+    }
 
     return 0;
 }

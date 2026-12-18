@@ -1,18 +1,20 @@
 // Trial 9: The Reusable Ledger
-// Same total as Trial 6 -- sum every whole number from 1 to n -- but this
-// time your loop lives inside a function that returns the answer, instead
-// of printing it directly. Read n, call your function, then print exactly:
-//   "Total: <result>"
-// Example: input 5 -> "Total: 15"
+// Sum 1 to n in a function, return the result, print "Total: " + returned value.
 
 #include <stdio.h>
 
-// Your function goes here, above main:
-
+int sum_to(int n) {
+    int total = 0;
+    for (int i = 1; i <= n; i++) {
+        total += i;
+    }
+    return total;
+}
 
 int main() {
-    // Your code goes below this line:
-
+    int n;
+    scanf("%d", &n);
+    printf("Total: %d\n", sum_to(n));
 
     return 0;
 }

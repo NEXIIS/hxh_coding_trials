@@ -1,14 +1,13 @@
 // Trial 13: Measuring the Name
-// Read a single word (a name). Print exactly (literally):
-//   "Length: <number of characters>"
-// Example: "Killua" -> "Length: 6"
+// Read a word, print its length.
 
 #include <stdio.h>
 #include <string.h>
 
 int main() {
-    // Your code goes below this line:
-
+    char s[100];
+    scanf("%s", s);
+    printf("Length: %d\n", strlen(s));
 
     return 0;
 }

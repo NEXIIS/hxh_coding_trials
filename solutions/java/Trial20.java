@@ -8,8 +8,13 @@ import java.util.Scanner;
 
 public class Trial20 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int count = 0;
+        int n = sc.nextInt();
+        while (n != 0) {
+            count++;
+            n = sc.nextInt();
+        }
+        System.out.println("Count: " + count);
     }
 }

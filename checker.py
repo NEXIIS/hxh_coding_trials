@@ -13,6 +13,7 @@ import sys
 # Add engine to path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from engine import auth
 from engine.core import (
     LEVELS,
     TRIALS,
@@ -55,7 +56,6 @@ from engine.core import (
     show_progress_db,
     solution_path_for,
 )
-from engine import auth
 from engine.db import init_db
 from engine.projects import (
     get_project,
@@ -124,20 +124,6 @@ __all__ = [
     "show_progress_db",
     "solution_path_for",
 ]
-
-
-def print_about():
-    overview = get_overview()
-    print("=== About / Your Progress ===\n")
-    for lang in ["python", "c", "java"]:
-        info = overview["per_language"][lang]
-        print(f"{lang}: Level {info['current_level']}/{info['max_level']}, "
-              f"{info['passed_count']}/{info['total_trials']} trials passed")
-    print("\nLevels:")
-    for lvl in overview["levels"]:
-        status = f"{lvl['trial_count']} trial(s)" if lvl["trial_count"] else "coming soon"
-        print(f"  {lvl['level']:2d}. {lvl['name']} -- {status}")
-    print()
 
 
 def print_notes(user_id=None):
@@ -285,7 +271,7 @@ def run_trial(lang, trial_num, solution_path, user_id=None):
 
 def print_projects(user_id=None):
     """List available capstone projects."""
-    from engine.core import load_progress, is_unlocked, current_level, LEVELS
+    from engine.core import current_level, load_progress
     from engine.projects import is_project_unlocked
 
     progress = load_progress()
@@ -355,7 +341,7 @@ def submit_project_cli(lang, project_id, user_id=None):
         dirs[:] = [d for d in dirs if d != "__pycache__"]
         for fname in filenames:
             # Skip compiled Python files
-            if fname.endswith(".pyc") or fname.endswith(".pyo"):
+            if fname.endswith((".pyc", ".pyo")):
                 continue
             fpath = os.path.join(root, fname)
             rel = os.path.relpath(fpath, working_dir)

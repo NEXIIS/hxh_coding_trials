@@ -7,8 +7,8 @@ import java.util.Scanner;
 
 public class Trial13 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        String s = sc.next();
+        System.out.println("Length: " + s.length());
     }
 }

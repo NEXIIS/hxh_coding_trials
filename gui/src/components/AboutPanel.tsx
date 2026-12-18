@@ -101,6 +101,17 @@ export function AboutPanel(): JSX.Element {
 
       <div className="about-section">
         <h3 style={{ color: 'var(--gold)', marginBottom: '16px', fontWeight: 'normal' }}>Language Documentation</h3>
+        <p style={{ color: 'var(--muted)', fontSize: '13px', marginBottom: '16px' }}>
+          {overview ? (
+            <>
+              Showing docs for <strong>{currentLang}</strong> (Level {overview.per_language[currentLang]?.current_level || 0}).
+              <br />
+              Progress: {overview.per_language[currentLang]?.passed_count || 0}/{overview.per_language[currentLang]?.total_trials || 0} trials passed.
+            </>
+          ) : (
+            'Log in to see personalized documentation based on your progress.'
+          )}
+        </p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <LanguageDoc
             name="Python"

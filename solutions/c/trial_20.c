@@ -1,14 +1,17 @@
 // Trial 20: The Unknown Count
-// Read whole numbers, one per line, until you read a 0 (the 0 itself
-// doesn't count). Print exactly (literally):
-//   "Count: <how many numbers came in before the 0>"
-// Example: input 5, 3, 8, 0 -> "Count: 3"
+// Read numbers until 0, print count of numbers before 0.
 
 #include <stdio.h>
 
 int main() {
-    // Your code goes below this line:
-
+    int count = 0;
+    int n;
+    scanf("%d", &n);
+    while (n != 0) {
+        count++;
+        scanf("%d", &n);
+    }
+    printf("Count: %d\n", count);
 
     return 0;
 }

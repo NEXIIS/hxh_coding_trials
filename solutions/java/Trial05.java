@@ -6,8 +6,14 @@ import java.util.Scanner;
 
 public class Trial05 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        if (n >= 90) {
+            System.out.println("Excellent");
+        } else if (n >= 60) {
+            System.out.println("Pass");
+        } else {
+            System.out.println("Fail");
+        }
     }
 }

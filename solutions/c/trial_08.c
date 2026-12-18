@@ -1,17 +1,16 @@
 // Trial 8: The Twin Coefficients
-// Read two numbers. Define a function that takes two numbers and returns
-// their product. Call it with the numbers you read, then print exactly:
-//   "Product: <result>"
-// Example: input 3 then 4 -> "Product: 12"
+// Read two numbers, define function returning product, print "Product: " + result.
 
 #include <stdio.h>
 
-// Your function goes here, above main:
-
+int multiply(int a, int b) {
+    return a * b;
+}
 
 int main() {
-    // Your code goes below this line:
-
+    int a, b;
+    scanf("%d %d", &a, &b);
+    printf("Product: %d\n", multiply(a, b));
 
     return 0;
 }

@@ -1,1 +1,2 @@
-n = int(input()); print("Applicant Number:", n)
+n = int(input())
+print("Applicant Number:", n)

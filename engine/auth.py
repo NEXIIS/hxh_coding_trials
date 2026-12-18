@@ -6,15 +6,13 @@ import hashlib
 import json
 import os
 import secrets
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Optional
 
 import bcrypt
 import jwt
 
-from .db import DB_PATH, get_connection, fetchone_dict, insert, update, delete
+from .db import delete, fetchall_dict, fetchone_dict, get_connection, insert, update
 
 # JWT Configuration
 JWT_SECRET = os.environ.get("HXH_JWT_SECRET", "dev-secret-change-in-production")
@@ -36,7 +34,7 @@ def verify_password(password: str, password_hash: str) -> bool:
     """Verify password against bcrypt hash."""
     try:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
-    except Exception:
+    except (bcrypt.BCryptError, ValueError):
         return False
 
 
@@ -53,7 +51,7 @@ def create_session_token(user_id: int) -> str:
     return token
 
 
-def decode_session_token(token: str) -> Optional[dict]:
+def decode_session_token(token: str) -> dict | None:
     """Decode and validate JWT session token."""
     try:
         payload = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
@@ -80,7 +78,7 @@ def save_session_token(user_id: int, token: str) -> None:
     )
 
 
-def validate_session_token(token: str) -> Optional[int]:
+def validate_session_token(token: str) -> int | None:
     """Validate session token and return user_id if valid."""
     payload = decode_session_token(token)
     if not payload:
@@ -111,13 +109,13 @@ def revoke_all_user_sessions(user_id: int) -> int:
     return delete("DELETE FROM sessions WHERE user_id = ?", (user_id,))
 
 
-def load_cli_session() -> Optional[str]:
+def load_cli_session() -> str | None:
     """Load session token from CLI session file."""
     if SESSION_FILE.exists():
         try:
             data = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
             return data.get("token")
-        except Exception:
+        except (json.JSONDecodeError, OSError):
             return None
     return None
 
@@ -133,7 +131,7 @@ def clear_cli_session() -> None:
         SESSION_FILE.unlink()
 
 
-def get_current_user_id() -> Optional[int]:
+def get_current_user_id() -> int | None:
     """Get current user ID from CLI session."""
     token = load_cli_session()
     if token:
@@ -213,7 +211,7 @@ def logout_user() -> dict:
     return {"ok": True, "message": "Logged out successfully"}
 
 
-def get_user_profile(user_id: int) -> Optional[dict]:
+def get_user_profile(user_id: int) -> dict | None:
     """Get user profile info."""
     user = fetchone_dict(
         "SELECT id, username, xp, rank, daily_streak, last_active_date, created_at FROM users WHERE id = ?",

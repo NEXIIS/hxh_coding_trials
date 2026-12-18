@@ -7,12 +7,13 @@
 import java.util.Scanner;
 
 public class Trial07 {
-    // Your method goes here:
-
+    public static int square(int x) {
+        return x * x;
+    }
 
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        System.out.println("Square: " + square(n));
     }
 }

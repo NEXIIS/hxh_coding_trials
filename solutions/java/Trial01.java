@@ -4,8 +4,6 @@
 
 public class Trial01 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        System.out.println("Hunter Exam: Applicant Accepted");
     }
 }

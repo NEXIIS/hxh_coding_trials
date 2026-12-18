@@ -7,12 +7,18 @@
 import java.util.Scanner;
 
 public class Trial15 {
-    // Your method goes here:
-
+    public static int countChar(String word, char ch) {
+        int total = 0;
+        for (int i = 0; i < word.length(); i++) {
+            if (word.charAt(i) == ch) total++;
+        }
+        return total;
+    }
 
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        String w = sc.next();
+        char ch = sc.next().charAt(0);
+        System.out.println("Count: " + countChar(w, ch));
     }
 }

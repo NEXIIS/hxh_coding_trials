@@ -81,7 +81,7 @@ def migrate():
     print("\nMigrating data...")
     migrated = repos.migrate_from_json(user_id, progress_data, project_data, notes_data)
 
-    print(f"\n=== Migration Complete ===")
+    print("\n=== Migration Complete ===")
     print(f"Trials migrated: {migrated['trials']}")
     print(f"Projects migrated: {migrated['projects']}")
     print(f"Notes migrated: {migrated['notes']}")
@@ -97,9 +97,9 @@ def migrate():
     notes = repos.get_notes(user_id)
     print(f"  Notes: {len(notes)}")
 
-    print(f"\nYou can now login with:")
+    print("\nYou can now login with:")
     print(f"  python checker.py --login {username} {password}")
-    print(f"Or use the GUI with the session token.")
+    print("Or use the GUI with the session token.")
 
 
 if __name__ == "__main__":

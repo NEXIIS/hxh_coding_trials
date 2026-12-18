@@ -1,22 +1,26 @@
 // Trial 19: The Final Exam
-// Read 3 applicants: for each, read their name, then their score. An
-// applicant passes with a score of 60 or above. Define a function that
-// takes the scores (and count) and returns how many passed. Print each
-// applicant as exactly "<name>: PASS" or "<name>: FAIL" (one per line,
-// in the order you read them), then a final line, exactly:
-//   "Passed: <count>/3"
-//
-// Hint: char names[3][50]; int scores[3]; work well here.
+// Read 3 applicants (name, score), print PASS/FAIL each, then final Passed count.
 
 #include <stdio.h>
-#include <string.h>
 
-// Your function goes here, above main:
-
+int count_passed(int s[]) {
+    int c = 0;
+    for (int i = 0; i < 3; i++) {
+        if (s[i] >= 60) c++;
+    }
+    return c;
+}
 
 int main() {
-    // Your code goes below this line:
-
+    char names[3][50];
+    int scores[3];
+    for (int i = 0; i < 3; i++) {
+        scanf("%s %d", names[i], &scores[i]);
+    }
+    for (int i = 0; i < 3; i++) {
+        printf("%s: %s\n", names[i], scores[i] >= 60 ? "PASS" : "FAIL");
+    }
+    printf("Passed: %d/3\n", count_passed(scores));
 
     return 0;
 }

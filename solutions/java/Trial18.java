@@ -7,12 +7,20 @@
 import java.util.Scanner;
 
 public class Trial18 {
-    // Your method goes here:
-
+    public static int countEvens(int[] nums) {
+        int total = 0;
+        for (int n : nums) {
+            if (n % 2 == 0) total++;
+        }
+        return total;
+    }
 
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int[] arr = new int[5];
+        for (int i = 0; i < 5; i++) {
+            arr[i] = sc.nextInt();
+        }
+        System.out.println("Even count: " + countEvens(arr));
     }
 }

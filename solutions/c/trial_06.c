@@ -1,13 +1,17 @@
 // Trial 6: The Counting Trial
-// Read n, then print exactly (literally):
-//   "Total: <sum of every whole number from 1 to n>"
-// Example: input 5 -> "Total: 15"   (1+2+3+4+5)
+// Count from 1 to n and keep a running total. Read n, then print exactly "Total: " followed by the sum.
 
 #include <stdio.h>
 
 int main() {
     // Your code goes below this line:
-
+    int n;
+    scanf("%d", &n);
+    int total = 0;
+    for (int i = 1; i <= n; i++) {
+        total += i;
+    }
+    printf("Total: %d\n", total);
 
     return 0;
 }

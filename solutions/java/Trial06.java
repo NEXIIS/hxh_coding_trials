@@ -7,8 +7,12 @@ import java.util.Scanner;
 
 public class Trial06 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        int total = 0;
+        for (int i = 1; i <= n; i++) {
+            total += i;
+        }
+        System.out.println("Total: " + total);
     }
 }

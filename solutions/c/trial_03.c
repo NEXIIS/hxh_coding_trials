@@ -8,7 +8,9 @@
 
 int main() {
     // Your code goes below this line:
-
+    int n;
+    scanf("%d", &n);
+    printf("Double: %d\n", n * 2);
 
     return 0;
 }

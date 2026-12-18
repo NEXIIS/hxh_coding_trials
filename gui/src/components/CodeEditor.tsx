@@ -111,21 +111,21 @@ export function CodeEditor(): JSX.Element {
       </header>
 
       {lesson && (
-        <div id="lesson-box" className="collapsed">
+        <div id="lesson-box">
           <div id="lesson-header">
             <span id="lesson-label">LESSON</span>
             <button id="lesson-toggle" onClick={() => {
               const box = document.getElementById('lesson-box');
               box?.classList.toggle('collapsed');
             }}>
-              Show Lesson
+              Hide Lesson
             </button>
           </div>
           <pre id="lesson-text">{lesson}</pre>
         </div>
       )}
 
-      {validationHint && (
+      {validationHint && !showHint && (
         <div id="validation-hint" style={{
           background: 'var(--panel)',
           border: `1px solid ${typeColor}40`,
@@ -142,7 +142,7 @@ export function CodeEditor(): JSX.Element {
           <span style={{ color: typeColor, fontWeight: 'bold' }}>💡 HINT:</span>
           <span>{validationHint}</span>
           <button
-            onClick={() => setShowHint(!showHint)}
+            onClick={() => setShowHint(true)}
             style={{
               marginLeft: 'auto',
               background: 'none',
@@ -152,7 +152,7 @@ export function CodeEditor(): JSX.Element {
               fontSize: '12px'
             }}
           >
-            {showHint ? 'Hide' : 'Show'} Lesson Reference
+            Show Lesson Reference
           </button>
         </div>
       )}
@@ -170,6 +170,20 @@ export function CodeEditor(): JSX.Element {
           whiteSpace: 'pre-wrap'
         }}>
           {lesson}
+          <button
+            onClick={() => setShowHint(false)}
+            style={{
+              marginTop: '12px',
+              background: 'none',
+              border: 'none',
+              color: typeColor,
+              cursor: 'pointer',
+              fontSize: '12px',
+              fontWeight: 'bold'
+            }}
+          >
+            Hide Lesson Reference
+          </button>
         </div>
       )}
 

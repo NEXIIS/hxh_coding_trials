@@ -9,8 +9,13 @@ import java.util.Scanner;
 
 public class Trial22 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int total = 0;
+        for (int i = 0; i < 6; i++) {
+            int n = sc.nextInt();
+            if (n % 3 != 0) continue;
+            total += n;
+        }
+        System.out.println("Sum: " + total);
     }
 }

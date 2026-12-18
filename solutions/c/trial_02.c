@@ -7,7 +7,9 @@
 
 int main() {
     // Your code goes below this line:
-
+    int a = 15;
+    int b = 27;
+    printf("Sum: %d\n", a + b);
 
     return 0;
 }

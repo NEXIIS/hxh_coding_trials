@@ -8,12 +8,17 @@
 import java.util.Scanner;
 
 public class Trial09 {
-    // Your method goes here:
-
+    public static int sumTo(int n) {
+        int total = 0;
+        for (int i = 1; i <= n; i++) {
+            total += i;
+        }
+        return total;
+    }
 
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        System.out.println("Total: " + sumTo(n));
     }
 }

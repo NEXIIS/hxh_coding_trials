@@ -155,8 +155,9 @@ def fetch_documentation(source: DocSource) -> dict[str, Any]:
 def extract_content(html_content: str, selector: str) -> str:
     """Extract content using CSS selector with beautifulsoup4 if available, fallback to regex."""
     try:
-        from bs4 import BeautifulSoup
         import html as html_module
+
+        from bs4 import BeautifulSoup
         soup = BeautifulSoup(html_content, "html.parser")
 
         # Handle different selector types
@@ -238,7 +239,7 @@ def generate_reference_notes(language: str) -> str:
     if not sources:
         return f"No documentation sources configured for {language}"
 
-    notes = [f"# {language.title()} Reference Notes\n", f"*Generated from official documentation sources*\n"]
+    notes = [f"# {language.title()} Reference Notes\n", "*Generated from official documentation sources*\n"]
 
     for source in sources:
         cache_file = CACHE_DIR / f"{source.language}_{hashlib.md5(source.url.encode()).hexdigest()}.json"

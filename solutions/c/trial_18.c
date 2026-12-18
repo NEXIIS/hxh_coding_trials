@@ -1,17 +1,22 @@
 // Trial 18: Counting the Passing Grades
-// Read 5 numbers into an array. Define a function that takes the array
-// (and its count) and returns how many of them are even. Call it, then
-// print exactly (literally):
-//   "Even count: <result>"
+// Read 5 numbers, count evens in a function, print "Even count: " + result.
 
 #include <stdio.h>
 
-// Your function goes here, above main:
-
+int count_evens(int nums[], int count) {
+    int total = 0;
+    for (int i = 0; i < count; i++) {
+        if (nums[i] % 2 == 0) total++;
+    }
+    return total;
+}
 
 int main() {
-    // Your code goes below this line:
-
+    int arr[5];
+    for (int i = 0; i < 5; i++) {
+        scanf("%d", &arr[i]);
+    }
+    printf("Even count: %d\n", count_evens(arr, 5));
 
     return 0;
 }

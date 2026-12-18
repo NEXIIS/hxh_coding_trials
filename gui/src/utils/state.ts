@@ -110,7 +110,7 @@ class Store {
   }
 
   setSelectedTrial(trial: number | null): void {
-    this.setState({ selectedTrial: trial });
+    this.setState({ selectedTrial: trial, lastResult: null, error: null });
   }
 
   setCurrentTab(tab: TabId): void {

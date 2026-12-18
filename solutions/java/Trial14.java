@@ -6,8 +6,9 @@ import java.util.Scanner;
 
 public class Trial14 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        String s1 = sc.next();
+        String s2 = sc.next();
+        System.out.println(s1.equals(s2) ? "Match" : "No Match");
     }
 }

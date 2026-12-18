@@ -1,15 +1,17 @@
 // Trial 22: Skipping the Unfit
-// Read 6 numbers, one per line. Add up only the ones that are multiples
-// of 3, skipping the rest without stopping the count early, then print
-// exactly (literally):
-//   "Sum: <total of just the multiples of 3>"
-// Example: input 1, 2, 3, 4, 5, 6 -> "Sum: 9"   (3 + 6)
+// Read 6 numbers, sum only multiples of 3.
 
 #include <stdio.h>
 
 int main() {
-    // Your code goes below this line:
-
+    int total = 0;
+    for (int i = 0; i < 6; i++) {
+        int n;
+        scanf("%d", &n);
+        if (n % 3 != 0) continue;
+        total += n;
+    }
+    printf("Sum: %d\n", total);
 
     return 0;
 }

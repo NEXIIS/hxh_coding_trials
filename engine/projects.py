@@ -11,8 +11,6 @@ import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
-from pathlib import Path
-from typing import Any
 
 # tomllib is in stdlib since Python 3.11
 try:
@@ -21,13 +19,11 @@ except ImportError:
     import tomli as tomllib  # type: ignore[no-redef,attr-defined]
 
 from .core import (
-    LEVELS,
-    TRIALS,
-    current_level,
-    load_progress,
     check_uses_function_c,
     check_uses_function_java,
     check_uses_function_python,
+    current_level,
+    load_progress,
 )
 from .loader import _trials_root
 

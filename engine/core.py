@@ -29,9 +29,9 @@ except ImportError:
 _C_LANGUAGE = None
 _JAVA_LANGUAGE = None
 
-from .loader import get_validation_hint, load_all_trials, load_levels
 from . import auth
 from . import repositories as repos
+from .loader import get_validation_hint, load_all_trials, load_levels
 
 
 def _get_c_language():
@@ -60,7 +60,7 @@ def level_for_trial(trial_num):
     return None
 
 
-def is_level_complete(lang, level_num, progress=None, user_id: int = None):
+def is_level_complete(lang, level_num, progress=None, user_id: int | None = None):
     trial_nums = LEVELS[level_num]["trials"]
     if not trial_nums:
         return False
@@ -70,7 +70,7 @@ def is_level_complete(lang, level_num, progress=None, user_id: int = None):
     return all(str(t) in passed or t in passed for t in trial_nums)
 
 
-def current_level(lang, progress=None, user_id: int = None):
+def current_level(lang, progress=None, user_id: int | None = None):
     """The level currently being worked on: the first incomplete level."""
     progress = progress if progress is not None else load_progress_db(user_id)
     for level_num in sorted(LEVELS):
@@ -95,7 +95,7 @@ def previous_trial_in_sequence(trial_num):
     return sequence[idx - 1] if idx > 0 else None
 
 
-def is_unlocked(lang, trial_num, progress=None, user_id: int = None):
+def is_unlocked(lang, trial_num, progress=None, user_id: int | None = None):
     if trial_num not in ordered_trial_sequence():
         return False
     prev_trial = previous_trial_in_sequence(trial_num)
@@ -271,7 +271,7 @@ def mark_passed_db(user_id: int, lang: str, trial_num: int) -> tuple[bool, int, 
     # Check if already passed
     progress = repos.get_trial_progress(user_id, lang)
     key = str(trial_num)
-    existing = progress.get(trial_num)
+    existing = progress.get(key)
     is_first_pass = not existing or not existing.get("passed", False)
 
     if not is_first_pass:
@@ -279,7 +279,7 @@ def mark_passed_db(user_id: int, lang: str, trial_num: int) -> tuple[bool, int, 
 
     # Get attempt info
     attempts = existing.get("attempts", 1) if existing else 1
-    first_try = existing.get("attempts", 1) == 1 if existing else True
+    first_try = attempts == 1
 
     # Record in database
     result = repos.mark_trial_passed(user_id, lang, trial_num, first_try=first_try)
@@ -369,7 +369,6 @@ def show_progress_db(user_id: int) -> None:
         show_progress()
         return
 
-    from . import auth
     user = auth.get_user_profile(user_id)
     if not user:
         print("User not found")
@@ -497,7 +496,7 @@ def get_achievements(lang, progress=None):
     return achievements
 
 
-def show_progress(user_id: int = None):
+def show_progress(user_id: int | None = None):
     if user_id is not None:
         show_progress_db(user_id)
         return
@@ -542,7 +541,7 @@ def save_notes(notes):
     os.replace(tmp_path, path)
 
 
-def add_note(text, user_id: int = None):
+def add_note(text, user_id: int | None = None):
     if user_id is not None:
         # For database, we need a title - use first 50 chars of text as title
         return add_note_db(user_id, text[:50], text)
@@ -565,7 +564,7 @@ def add_note(text, user_id: int = None):
         return note
 
 
-def delete_note(note_id, user_id: int = None):
+def delete_note(note_id, user_id: int | None = None):
     if user_id is not None:
         return delete_note_db(user_id, note_id)
 
@@ -578,23 +577,6 @@ def delete_note(note_id, user_id: int = None):
         if removed:
             save_notes(remaining)
         return removed
-
-
-# ---------- database-aware notes ----------
-
-def load_notes(user_id: int = None):
-    """Load notes - from database if user_id provided, otherwise from file."""
-    if user_id is not None:
-        return repos.get_notes(user_id)
-
-    path = _notes_file()
-    if os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                return json.load(f)
-        except (json.JSONDecodeError, OSError):
-            return []
-    return []
 
 
 def add_note_db(user_id: int, title: str, content: str) -> dict | None:
@@ -615,9 +597,14 @@ def get_overview_db(user_id: int) -> dict:
         return get_overview()
 
     total_trials = len(TRIALS)
+    # Fetch progress once per language to avoid repeated DB calls
+    progress_by_lang = {}
+    for lang in ["python", "c", "java"]:
+        progress_by_lang[lang] = repos.get_trial_progress(user_id, lang)
+
     per_language = {}
     for lang in ["python", "c", "java"]:
-        progress = repos.get_trial_progress(user_id, lang)
+        progress = progress_by_lang[lang]
         passed_count = len([k for k, v in progress.items() if v.get("passed")])
         per_language[lang] = {
             "passed_count": passed_count,
@@ -628,7 +615,16 @@ def get_overview_db(user_id: int) -> dict:
     return {
         "per_language": per_language,
         "levels": [
-            {"level": n, "name": lvl["name"], "trial_count": len(lvl["trials"])}
+            {
+                "level": n,
+                "name": lvl["name"],
+                "trials": lvl["trials"],
+                "complete": {
+                    "python": all(t in progress_by_lang["python"] and progress_by_lang["python"].get(t, {}).get("passed") for t in lvl["trials"]),
+                    "c": all(t in progress_by_lang["c"] and progress_by_lang["c"].get(t, {}).get("passed") for t in lvl["trials"]),
+                    "java": all(t in progress_by_lang["java"] and progress_by_lang["java"].get(t, {}).get("passed") for t in lvl["trials"]),
+                },
+            }
             for n, lvl in sorted(LEVELS.items())
         ],
     }
@@ -636,7 +632,7 @@ def get_overview_db(user_id: int) -> dict:
 
 # ---------- overview ----------
 
-def get_overview(user_id: int = None):
+def get_overview(user_id: int | None = None):
     if user_id is not None:
         return get_overview_db(user_id)
 
@@ -654,7 +650,16 @@ def get_overview(user_id: int = None):
     return {
         "per_language": per_language,
         "levels": [
-            {"level": n, "name": lvl["name"], "trial_count": len(lvl["trials"])}
+            {
+                "level": n,
+                "name": lvl["name"],
+                "trials": lvl["trials"],
+                "complete": {
+                    "python": all(str(t) in progress.get("python", {}) and progress["python"][str(t)].get("passed_at") for t in lvl["trials"]),
+                    "c": all(str(t) in progress.get("c", {}) and progress["c"][str(t)].get("passed_at") for t in lvl["trials"]),
+                    "java": all(str(t) in progress.get("java", {}) and progress["java"][str(t)].get("passed_at") for t in lvl["trials"]),
+                },
+            }
             for n, lvl in sorted(LEVELS.items())
         ],
     }
@@ -889,7 +894,7 @@ def diagnose_mismatch(expected, actual):
     return None
 
 
-def run_trial_structured(lang, trial_num, solution_path, user_id: int = None):
+def run_trial_structured(lang, trial_num, solution_path, user_id: int | None = None):
     trial = TRIALS.get(trial_num)
     if not trial:
         return {"ok": False, "error": f"Unknown trial {trial_num}"}

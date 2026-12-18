@@ -1,12 +1,19 @@
 // Trial 5: The Examiner's Verdict
-// Read a score (0-100). Print "Excellent" if >= 90, "Pass" if >= 60,
-// otherwise "Fail".
+// Read a score from 0-100. Print exactly "Excellent" for 90 or above, "Pass" for 60 or above, or "Fail" otherwise.
 
 #include <stdio.h>
 
 int main() {
     // Your code goes below this line:
-
+    int n;
+    scanf("%d", &n);
+    if (n >= 90) {
+        printf("Excellent\n");
+    } else if (n >= 60) {
+        printf("Pass\n");
+    } else {
+        printf("Fail\n");
+    }
 
     return 0;
 }

@@ -4,7 +4,6 @@ Fetch project ideas from GitHub project-based learning repositories.
 import json
 import subprocess
 from dataclasses import dataclass
-from typing import Any
 
 
 @dataclass
@@ -105,10 +104,10 @@ def convert_to_hxh_project(github_project: dict, language: str) -> dict:
     import re
 
     name = github_project.get("name", "Untitled Project")
-    repo = github_project.get("repo", "")
-    path = github_project.get("path", "")
+    github_project.get("repo", "")
+    github_project.get("path", "")
     description = github_project.get("description", "")
-    url = github_project.get("url", "")
+    github_project.get("url", "")
 
     # Generate project_id from name (sanitize for filesystem)
     project_id = re.sub(r'[^a-zA-Z0-9_-]', '-', name.lower())
@@ -172,7 +171,7 @@ def estimate_required_level(github_project: dict, language: str) -> int:
 
     advanced_count = sum(1 for kw in advanced_keywords if kw in text)
     intermediate_count = sum(1 for kw in intermediate_keywords if kw in text)
-    basic_count = sum(1 for kw in basic_keywords if kw in text)
+    sum(1 for kw in basic_keywords if kw in text)
 
     if advanced_count >= 2:
         return 10  # Capstone level

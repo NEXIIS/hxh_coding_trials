@@ -1,13 +1,17 @@
 // Trial 14: The Impostor Test
-// Read two words. Print exactly "Match" if they're identical (same
-// letters, same case), or "No Match" otherwise.
+// Read two words, print "Match" if identical, "No Match" otherwise.
 
 #include <stdio.h>
 #include <string.h>
 
 int main() {
-    // Your code goes below this line:
-
+    char s1[100], s2[100];
+    scanf("%s %s", s1, s2);
+    if (strcmp(s1, s2) == 0) {
+        printf("Match\n");
+    } else {
+        printf("No Match\n");
+    }
 
     return 0;
 }

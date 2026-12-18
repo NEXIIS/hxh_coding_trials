@@ -8,8 +8,8 @@ import java.util.Scanner;
 
 public class Trial03 {
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+        System.out.println("Double: " + (n * 2));
     }
 }

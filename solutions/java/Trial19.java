@@ -9,12 +9,25 @@
 import java.util.Scanner;
 
 public class Trial19 {
-    // Your method goes here:
-
+    public static int countPassed(int[] scores) {
+        int count = 0;
+        for (int score : scores) {
+            if (score >= 60) count++;
+        }
+        return count;
+    }
 
     public static void main(String[] args) {
-        // Your code goes below this line:
-
-
+        Scanner sc = new Scanner(System.in);
+        String[] names = new String[3];
+        int[] scores = new int[3];
+        for (int i = 0; i < 3; i++) {
+            names[i] = sc.next();
+            scores[i] = sc.nextInt();
+        }
+        for (int i = 0; i < 3; i++) {
+            System.out.println(names[i] + ": " + (scores[i] >= 60 ? "PASS" : "FAIL"));
+        }
+        System.out.println("Passed: " + countPassed(scores) + "/3");
     }
 }

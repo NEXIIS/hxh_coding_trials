@@ -6,7 +6,7 @@
 
 int main() {
     // Your code goes below this line:
-
+    printf("Hunter Exam: Applicant Accepted\n");
 
     return 0;
 }
