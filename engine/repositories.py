@@ -48,7 +48,6 @@ def get_trial_progress_full(user_id: int) -> dict[str, dict[int, dict[str, Any]]
 
 def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool = False) -> dict[str, Any]:
     """Mark a trial as passed, update XP, streak, achievements."""
-    get_connection()
     now = datetime.now(timezone.utc).isoformat()
 
     # Check existing progress
@@ -102,7 +101,6 @@ def mark_trial_passed(user_id: int, lang: str, trial_num: int, first_try: bool =
 
 def record_trial_attempt(user_id: int, lang: str, trial_num: int) -> None:
     """Record a trial attempt (failed)."""
-    get_connection()
     now = datetime.now(timezone.utc).isoformat()
 
     existing = fetchone_dict(
@@ -124,7 +122,7 @@ def record_trial_attempt(user_id: int, lang: str, trial_num: int) -> None:
 
 def update_streak(user_id: int) -> None:
     """Update daily streak for user."""
-    user = fetchone_dict("SELECT daily_streak, last_active_date FROM users WHERE id = ?", (user_id,))
+    user = fetchone_dict("SELECT daily_streak, longest_streak, last_active_date FROM users WHERE id = ?", (user_id,))
     if not user:
         return
 
@@ -135,6 +133,7 @@ def update_streak(user_id: int) -> None:
         return  # Already updated today
 
     streak = user["daily_streak"] or 0
+    longest = user["longest_streak"] or 0
     if last_active:
         last_date = datetime.fromisoformat(last_active).date()
         if (datetime.now(timezone.utc).date() - last_date).days == 1:
@@ -144,9 +143,11 @@ def update_streak(user_id: int) -> None:
     else:
         streak = 1
 
+    longest = max(longest, streak)
+
     update(
-        "UPDATE users SET daily_streak = ?, last_active_date = ? WHERE id = ?",
-        (streak, today, user_id)
+        "UPDATE users SET daily_streak = ?, longest_streak = ?, last_active_date = ? WHERE id = ?",
+        (streak, longest, today, user_id)
     )
 
 
@@ -257,7 +258,7 @@ def submit_project_attempt(
     hints_revealed: list, feedback: dict, time_spent: int = 0
 ) -> dict:
     """Record a project submission attempt."""
-    datetime.now(timezone.utc).isoformat()
+    now = datetime.now(timezone.utc).isoformat()
 
     # Insert submission record
     insert(
@@ -286,7 +287,7 @@ def submit_project_attempt(
     # If passed, award XP and check achievements
     if passed:
         xp_gained = 500  # Capstone completion bonus
-        update_user_xp(user_id, xp_gained)
+        new_xp = update_user_xp(user_id, xp_gained)
         update_streak(user_id)
 
         # Achievement
@@ -446,11 +447,11 @@ def update_user_xp(user_id: int, xp_delta: int) -> int:
 
 def get_user_rank(xp: int) -> str:
     """Calculate rank from XP."""
-    if xp >= 50000:
+    if xp >= 5000:
         return "Pro Hunter"
-    elif xp >= 20000:
+    elif xp >= 2500:
         return "Hunter"
-    elif xp >= 5000:
+    elif xp >= 500:
         return "Examinee"
     elif xp >= 1000:
         return "Rookie"

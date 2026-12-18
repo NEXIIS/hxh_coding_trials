@@ -73,11 +73,12 @@ class Api:
         summary = {}
         for lang in ["python", "c", "java"]:
             lang_raw = raw.get(lang, {})
-            passed = [n for n in lang_raw if n.isdigit()]
+            # Only count trials that are actually passed (have passed_at or passed=true)
+            passed = [n for n in lang_raw if n.isdigit() and lang_raw[n].get("passed", False)]
             passed_count = len(passed)
 
-            # Level 0 primer progress
-            level0_passed = sum(1 for t in level0_trials if str(t) in lang_raw or t in lang_raw)
+            # Level 0 primer progress - check passed status, not just key existence
+            level0_passed = sum(1 for t in level0_trials if lang_raw.get(str(t), {}).get("passed") or lang_raw.get(t, {}).get("passed"))
 
             summary[lang] = {
                 "passed_trials": [int(n) for n in passed],

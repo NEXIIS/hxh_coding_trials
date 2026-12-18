@@ -15,7 +15,36 @@ import jwt
 from .db import delete, fetchall_dict, fetchone_dict, get_connection, insert, update
 
 # JWT Configuration
-JWT_SECRET = os.environ.get("HXH_JWT_SECRET", "dev-secret-change-in-production")
+# In production, HXH_JWT_SECRET MUST be set. In dev, generate and persist a random secret.
+def _get_jwt_secret() -> str:
+    """Get JWT secret, generating and persisting one for dev if not set."""
+    env_secret = os.environ.get("HXH_JWT_SECRET")
+    if env_secret:
+        if len(env_secret) < 32:
+            import warnings
+            warnings.warn(
+                f"HXH_JWT_SECRET is {len(env_secret)} bytes; minimum 32 bytes recommended for HS256 (RFC 7518)",
+                RuntimeWarning
+            )
+        return env_secret
+
+    # Dev mode: generate and persist a random secret
+    secret_file = Path.home() / ".hxh_coding_trials" / "jwt_secret"
+    if secret_file.exists():
+        return secret_file.read_text().strip()
+
+    # Generate new secure secret
+    secret = secrets.token_urlsafe(32)  # 32 bytes = 256 bits
+    secret_file.parent.mkdir(parents=True, exist_ok=True)
+    secret_file.write_text(secret)
+    import warnings
+    warnings.warn(
+        f"Generated dev JWT secret at {secret_file}. Set HXH_JWT_SECRET in production!",
+        RuntimeWarning
+    )
+    return secret
+
+JWT_SECRET = _get_jwt_secret()
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRY_DAYS = 30
 SESSION_DIR = Path.home() / ".hxh_coding_trials"

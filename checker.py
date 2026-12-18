@@ -245,7 +245,13 @@ def run_trial(lang, trial_num, solution_path, user_id=None):
             # Show lesson for the current language
             lesson = trial_data["lesson"].get(lang, "")
             if lesson:
-                print(f"[Lesson] {lesson}")
+                # Handle encoding issues on Windows console (emojis in cp1252)
+                try:
+                    print(f"[Lesson] {lesson}")
+                except UnicodeEncodeError:
+                    # Replace emojis with ASCII equivalents
+                    ascii_lesson = lesson.replace("🎯", "[TARGET]").replace("💡", "[TIP]").replace("🔑", "[KEY]").replace("✅", "[OK]").replace("❌", "[X]").replace("🐛", "[BUG]").replace("💭", "[NOTE]")
+                    print(f"[Lesson] {ascii_lesson}")
                 print()
         print(trial_data.get("narrative", ""))
         print()
