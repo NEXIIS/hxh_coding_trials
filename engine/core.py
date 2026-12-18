@@ -16,6 +16,7 @@ import sys
 import tempfile
 import time
 from datetime import datetime, timedelta, timezone
+from typing import Any
 
 # Tree-sitter for C/Java function detection
 try:
@@ -166,18 +167,19 @@ def solution_path_for(lang, trial_num):
 
 # ---------- progress tracking ----------
 
-def load_progress():
+def load_progress() -> dict[str, dict[str, dict]]:
     path = _progress_file()
     if os.path.exists(path):
         try:
             with open(path, encoding="utf-8") as f:
-                return json.load(f)
+                data: dict[str, dict[str, dict]] = json.load(f)
+                return data
         except (json.JSONDecodeError, OSError):
             return {}
     return {}
 
 
-def save_progress(progress):
+def save_progress(progress: dict[str, dict[str, dict]]) -> None:
     path = _progress_file()
     tmp_path = path + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
@@ -185,7 +187,7 @@ def save_progress(progress):
     os.replace(tmp_path, path)
 
 
-def mark_passed(lang, trial_num):
+def mark_passed(lang: str, trial_num: int) -> tuple[bool, int, bool]:
     """Mark a trial as passed and award XP. Returns (newly_passed, xp_awarded, leveled_up)."""
     with _locked() as acquired:
         if not acquired:
@@ -231,7 +233,7 @@ def mark_passed(lang, trial_num):
         return newly_passed, xp_awarded, leveled_up
 
 
-def record_attempt(lang, trial_num, passed=False):
+def record_attempt(lang: str, trial_num: int, passed: bool = False) -> int:
     with _locked() as acquired:
         if not acquired:
             return 0
@@ -251,19 +253,25 @@ def record_attempt(lang, trial_num, passed=False):
             if progress[lang][key]["attempts"] == 1:
                 progress[lang][key]["xp"] = progress[lang][key].get("xp", 0) + 50
         save_progress(progress)
-        return progress[lang][key]["attempts"]
+        attempts_val: int = progress[lang][key]["attempts"]
+        return attempts_val
 
 
 # ---------- database-aware progress tracking ----------
 
-def load_progress_db(user_id: int) -> dict:
+def load_progress_db(user_id: int | None) -> dict[str, dict[int, dict[str, Any]]]:
     """Load trial progress from database for a user."""
     if user_id is None:
-        return load_progress()
+        # Convert string keys to int for consistency with database version
+        file_progress = load_progress()
+        result: dict[str, dict[int, dict[str, Any]]] = {}
+        for lang, trials in file_progress.items():
+            result[lang] = {int(k): v for k, v in trials.items()}
+        return result
     return repos.get_trial_progress_full(user_id)
 
 
-def mark_passed_db(user_id: int, lang: str, trial_num: int) -> tuple[bool, int, bool]:
+def mark_passed_db(user_id: int | None, lang: str, trial_num: int) -> tuple[bool, int, bool]:
     """Mark a trial as passed in database. Returns (newly_passed, xp_awarded, leveled_up)."""
     if user_id is None:
         return mark_passed(lang, trial_num)
@@ -289,7 +297,7 @@ def mark_passed_db(user_id: int, lang: str, trial_num: int) -> tuple[bool, int, 
     return True, result["xp_gained"], False  # leveled_up handled by mark_trial_passed
 
 
-def record_attempt_db(user_id: int, lang: str, trial_num: int, passed: bool = False) -> int:
+def record_attempt_db(user_id: int | None, lang: str, trial_num: int, passed: bool = False) -> int:
     """Record a trial attempt in database."""
     if user_id is None:
         return record_attempt(lang, trial_num, passed)
@@ -300,7 +308,8 @@ def record_attempt_db(user_id: int, lang: str, trial_num: int, passed: bool = Fa
         repos.record_trial_attempt(user_id, lang, trial_num)
 
     progress = repos.get_trial_progress(user_id, lang)
-    return progress.get(trial_num, {}).get("attempts", 1)
+    attempts_val: int = progress.get(trial_num, {}).get("attempts", 1)  # type: ignore[return-value]
+    return attempts_val
 
 
 def get_total_xp_db(user_id: int, lang: str) -> int:
@@ -375,6 +384,11 @@ def show_progress_db(user_id: int) -> None:
         return
 
     total = len(TRIALS)
+
+    # Get Level 0 trial numbers
+    level0_trials = LEVELS.get(0, {}).get("trials", [])
+    level0_total = len(level0_trials)
+
     print("=== Progress ===\n")
     for lang in ["python", "c", "java"]:
         progress = repos.get_trial_progress(user_id, lang)
@@ -387,6 +401,15 @@ def show_progress_db(user_id: int) -> None:
         xp = get_total_xp_db(user_id, lang)
         rank = get_rank_db(user_id)
         current_streak, _ = get_streak_db(user_id)
+
+        # Show Level 0 primer progress if not complete
+        if level0_total > 0:
+            level0_passed = sum(1 for t in level0_trials if t in progress or str(t) in progress)
+            if level0_passed < level0_total:
+                primer_bar_len = 15
+                primer_filled = int(primer_bar_len * level0_passed / level0_total) if level0_total else 0
+                primer_bar = "▓" * primer_filled + "░" * (primer_bar_len - primer_filled)
+                print(f"{lang:8s} Primer: [{primer_bar}] {level0_passed}/{level0_total}  (Level 0)")
 
         print(f"{lang:8s} [{bar}] {passed}/{total}  ({pct}%)  XP: {xp}  Rank: {rank}  Streak: {current_streak}")
     print()
@@ -503,9 +526,15 @@ def show_progress(user_id: int | None = None):
 
     progress = load_progress()
     total = len(TRIALS)
+
+    # Get Level 0 trial numbers
+    level0_trials = LEVELS.get(0, {}).get("trials", [])
+    level0_total = len(level0_trials)
+
     print("=== Progress ===\n")
     for lang in ["python", "c", "java"]:
-        passed = len([k for k in progress.get(lang, {}) if k != "_streak"])
+        lang_progress = progress.get(lang, {})
+        passed = len([k for k in lang_progress if k != "_streak"])
         bar_len = 20
         filled = int(bar_len * passed / total) if total else 0
         bar = "#" * filled + "-" * (bar_len - filled)
@@ -515,22 +544,20 @@ def show_progress(user_id: int | None = None):
         rank = get_rank(xp)
         current_streak, longest_streak = get_streak(lang, progress)
 
+        # Show Level 0 primer progress if not complete
+        if level0_total > 0:
+            level0_passed = sum(1 for t in level0_trials if str(t) in lang_progress or t in lang_progress)
+            if level0_passed < level0_total:
+                primer_bar_len = 15
+                primer_filled = int(primer_bar_len * level0_passed / level0_total) if level0_total else 0
+                primer_bar = "▓" * primer_filled + "░" * (primer_bar_len - primer_filled)
+                print(f"{lang:8s} Primer: [{primer_bar}] {level0_passed}/{level0_total}  (Level 0)")
+
         print(f"{lang:8s} [{bar}] {passed}/{total}  ({pct}%)  XP: {xp}  Rank: {rank}  Streak: {current_streak} (best: {longest_streak})")
     print()
 
 
 # ---------- notes ----------
-
-
-def load_notes():
-    path = _notes_file()
-    if os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                return json.load(f)
-        except (json.JSONDecodeError, OSError):
-            return []
-    return []
 
 
 def save_notes(notes):
@@ -577,6 +604,23 @@ def delete_note(note_id, user_id: int | None = None):
         if removed:
             save_notes(remaining)
         return removed
+
+
+# ---------- database-aware notes ----------
+
+def load_notes(user_id: int | None = None):
+    """Load notes - from database if user_id provided, otherwise from file."""
+    if user_id is not None:
+        return repos.get_notes(user_id)
+
+    path = _notes_file()
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except (json.JSONDecodeError, OSError):
+            return []
+    return []
 
 
 def add_note_db(user_id: int, title: str, content: str) -> dict | None:
@@ -870,7 +914,8 @@ def build_run_command(lang, trial_num, solution_path, tmp):
             return None, "No Java toolchain found. Run --check-setup for help."
         class_name = java_class_name(trial_num)
         dest_file = os.path.join(tmp, f"{class_name}.java")
-        shutil.copy(solution_path, dest_file)
+        if not os.path.samefile(solution_path, dest_file):
+            shutil.copy(solution_path, dest_file)
         compile_result = run_with_timeout([javac, dest_file], 25, "compile")
         if compile_result is None:
             return None, TIMEOUT_MESSAGES["compile"]

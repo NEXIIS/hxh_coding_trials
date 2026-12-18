@@ -5,18 +5,73 @@ trial_type = "output"
 level = 0
 
 [narrative]
-text = """Welcome to the Hunter Exam. First, you need your license photo. Print exactly: "HUNTER LICENSE ISSUED""""
+text = """Welcome to the Hunter Exam. First, you need your license photo. Print exactly: "HUNTER LICENSE ISSUED\""""
 
 [lesson]
-python = 'Print text with print("...") -- whatever is in the quotes appears exactly. Example: print("HUNTER LICENSE ISSUED")'
-c = 'Print with printf("...\\n"); -- the \\n moves to a new line. Example: printf("HUNTER LICENSE ISSUED\\n");'
-java = 'Print with System.out.println("..."); -- it adds the newline automatically. Example: System.out.println("HUNTER LICENSE ISSUED");'
+python = """
+🎯 **What you're learning:** How to display text on screen — the most fundamental programming skill.
+
+💡 **The concept:** `print("...")` tells Python: "show this text to the user." Everything between the double quotes appears exactly as written.
+
+🔑 **Key syntax:**
+- `print(` ... `)` — the function name and parentheses
+- `"..."` — double quotes mark the start and end of text (called a "string")
+- No quotes around variable names or numbers, only around literal text
+
+✅ **Correct:** `print("HUNTER LICENSE ISSUED")`
+❌ **Wrong:** `print(HUNTER LICENSE ISSUED)` — missing quotes = Python thinks these are variable names
+❌ **Wrong:** `print('HUNTER LICENSE ISSUED')` — single quotes work but double quotes are the standard
+
+🐛 **Common mistake:** Forgetting the closing quote. Python will give a `SyntaxError: unterminated string literal`.
+
+💭 **Why this matters:** Every program needs to communicate with users. `print()` is how your code speaks.
+"""
+
+c = """
+🎯 **What you're learning:** How to display text in C — the foundation of all output.
+
+💡 **The concept:** `printf("...\\n");` prints formatted text. The `\\n` is a special "escape sequence" that means "newline" (press Enter).
+
+🔑 **Key syntax:**
+- `printf(` ... `);` — function name, parentheses, and **semicolon** (every C statement ends with `;`)
+- `"..."` — double quotes for the format string
+- `\\n` — backslash-n = newline character (moves cursor to next line)
+- Without `\\n`, the next output would appear on the same line
+
+✅ **Correct:** `printf("HUNTER LICENSE ISSUED\\n");`
+❌ **Wrong:** `printf("HUNTER LICENSE ISSUED")` — missing semicolon = compile error
+❌ **Wrong:** `printf("HUNTER LICENSE ISSUED\n");` — single backslash doesn't create newline in string
+
+🐛 **Common mistake:** Forgetting the semicolon `;` at the end. C compiler will say: `error: expected ';' before '}' token`.
+
+💭 **Why this matters:** C gives you explicit control. `printf` is powerful — later you'll use `%d`, `%s`, `%f` to insert values.
+"""
+
+java = """
+🎯 **What you're learning:** How to display text in Java — the standard output method.
+
+💡 **The concept:** `System.out.println("...");` prints text and **automatically adds a newline** (that's what "ln" stands for: "line").
+
+🔑 **Key syntax:**
+- `System.out.println(` ... `);` — full path: System → out (output stream) → println method
+- `"..."` — double quotes for the string literal
+- Semicolon `;` required at end of every statement
+- No need for `\\n` — `println` adds it for you
+
+✅ **Correct:** `System.out.println("HUNTER LICENSE ISSUED");`
+❌ **Wrong:** `System.out.println("HUNTER LICENSE ISSUED")` — missing semicolon
+❌ **Wrong:** `system.out.println(...)` — Java is case-sensitive! Must be `System`
+
+🐛 **Common mistake:** Using `print` instead of `println`. `System.out.print()` does NOT add a newline — output runs together.
+
+💭 **Why this matters:** Java's `System.out` is an object (PrintStream). You're calling a method on it. This object-oriented style appears everywhere in Java.
+"""
 
 [[cases]]
 stdin = ""
 expected = "HUNTER LICENSE ISSUED"
 
 [validation_hints]
-python = "Use print(\"...\") with quotes around the exact text"
-c = 'Use printf("...\\n"); with the text inside quotes and \\n for newline'
-java = 'Use System.out.println("..."); -- prints text and adds newline automatically'
+python = "Use print(\"...\") with double quotes around the exact text. No extra spaces inside the quotes."
+c = 'Use printf("...\\n"); with the text inside quotes, \\n for newline, and semicolon at the end.'
+java = 'Use System.out.println("..."); -- prints text and adds newline automatically. Remember the semicolon!'

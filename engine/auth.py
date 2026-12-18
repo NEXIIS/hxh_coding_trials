@@ -34,7 +34,7 @@ def verify_password(password: str, password_hash: str) -> bool:
     """Verify password against bcrypt hash."""
     try:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
-    except (bcrypt.BCryptError, ValueError):
+    except (bcrypt.BCryptError, ValueError, TypeError):
         return False
 
 
@@ -94,7 +94,8 @@ def validate_session_token(token: str) -> int | None:
         (token_hash, datetime.now(timezone.utc).isoformat())
     )
     if row:
-        return row["user_id"]
+        user_id_val: int = row["user_id"]
+        return user_id_val
     return None
 
 

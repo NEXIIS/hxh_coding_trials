@@ -70,7 +70,7 @@ def fetch_project_ideas(language: str, max_projects: int = 20) -> list[dict]:
 
         try:
             cmd = ["gh", "api", f"repos/{source.repo}/contents/{source.path}"]
-            result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
+            result = subprocess.run(cmd, check=False, capture_output=True, text=True, timeout=30)
             if result.returncode == 0:
                 contents = json.loads(result.stdout)
                 for item in contents:
@@ -83,7 +83,7 @@ def fetch_project_ideas(language: str, max_projects: int = 20) -> list[dict]:
                             "language": language,
                             "description": f"Project from {source.name}",
                         })
-        except Exception:
+        except (subprocess.SubprocessError, json.JSONDecodeError, OSError):
             continue
 
     return ideas[:max_projects]
@@ -367,18 +367,3 @@ def estimate_hours(project_type: str, skill_count: int) -> int:
     """Estimate hours to complete based on project type and complexity."""
     base = 6 if project_type == "capstone" else 3
     return base + (skill_count // 3)
-
-
-def list_sources() -> list[dict]:
-    """List all configured GitHub sources."""
-    return [
-        {
-            "name": s.name,
-            "repo": s.repo,
-            "path": s.path,
-            "language": s.language,
-            "license": s.license,
-            "description": s.description,
-        }
-        for s in PROJECT_SOURCES
-    ]

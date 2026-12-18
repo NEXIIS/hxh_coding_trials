@@ -1,0 +1,130 @@
+[metadata]
+trial_num = 104
+title = "Trial 104: Hunter Notes"
+trial_type = "comments"
+level = 0
+
+[narrative]
+text = """Hunters leave notes for each other. Add a comment explaining what your code does, then print: "Note recorded"
+
+In Python: # This is a comment
+In C: // This is a comment
+In Java: // This is a comment
+
+Your code must contain at least one comment line, then print exactly: "Note recorded" \""""
+
+[lesson]
+python = """
+🎯 **What you're learning:** Comments — notes for humans that the computer ignores.
+
+💡 **The concept:** `#` starts a comment in Python. Everything after `#` on that line is **completely ignored** by the interpreter. It's for you (and other humans), not the machine.
+
+🔑 **Key syntax:**
+- `# comment` — single-line comment. Can be on its own line or after code.
+- Python has no multi-line comment syntax (use `#` on each line or a docstring `\"\"\"...\"\"\"` for documentation).
+
+✅ **Good comments (explain WHY):**
+```python
+# Calculate bonus XP for first-try passes (50 extra)
+bonus = 50 if first_try else 0
+
+# Hunter Exam rules: must pass previous trial to unlock next
+if not is_unlocked(lang, trial_num):
+    return locked_error()
+```
+
+❌ **Bad comments (explain WHAT — redundant):**
+```python
+# Add 50 to xp
+xp = xp + 50
+
+# Print the result
+print(result)
+```
+
+🐛 **Common mistake:** Putting `#` inside a string — it becomes part of the text, not a comment:
+```python
+print("# This is NOT a comment, it's text!")  # prints the hash mark
+```
+
+💭 **Why this matters:** Code is read more than written. Good comments save hours of confusion later — including your future self. "Explain the *why*, not the *what*."
+"""
+
+c = """
+🎯 **What you're learning:** Comments in C — two styles for different situations.
+
+💡 **The concept:** C has two comment styles, both ignored by the compiler:
+- `// ...` — single-line (C99 standard, works everywhere now)
+- `/* ... */` — multi-line, can span multiple lines
+
+🔑 **Key syntax:**
+- `// comment` — everything after `//` to end of line
+- `/* comment */` — everything between `/*` and `*/`, even across lines
+- Comments **cannot nest**: `/* outer /* inner */ outer */` — the first `*/` ends it!
+
+✅ **Examples:**
+```c
+// Single line: explain a specific line or block
+int power = 10;  // Base Nen power level
+
+/* Multi-line: explain a complex algorithm or
+   temporarily disable a block of code during debugging */
+int result = calculate_score(attempts, time_spent, hints_used);
+```
+
+🐛 **Common mistake:** Forgetting to close `/* */` — compiler eats your code until it finds `*/` or end of file. Also: `//` comments don't work in very old C (C89), but all modern compilers support them.
+
+💭 **Why this matters:** C code gets complex fast. Comments are your map. Also: `/* */` is great for "commenting out" code during debugging without deleting it.
+"""
+
+java = """
+🎯 **What you're learning:** Comments in Java — three styles, including documentation comments.
+
+💡 **The concept:** Java has the same two as C, plus a special third for generating API docs:
+
+| Style | Syntax | Use Case |
+|-------|--------|----------|
+| Single-line | `// comment` | Quick notes, inline explanations |
+| Multi-line | `/* comment */` | Block explanations, disable code |
+| **Javadoc** | `/** comment */` | **Public API documentation** — extracted by tools! |
+
+🔑 **Key syntax:**
+- `//` and `/* */` work exactly like C
+- `/** ... */` — **Javadoc comments**. Placed BEFORE classes, methods, fields. Can contain tags: `@param`, `@return`, `@throws`
+
+✅ **Examples:**
+```java
+// Quick note: this variable tracks the current trial
+int currentTrial = 1;
+
+/*
+   Multi-line explanation of a complex validation rule.
+   The trial is locked if the previous trial in the
+   play sequence hasn't been passed yet.
+*/
+boolean locked = !isUnlocked(lang, trialNum);
+
+/**
+ * Calculates the XP award for a trial attempt.
+ * @param firstTry true if this is the first attempt
+ * @param level the trial's level number
+ * @return XP points awarded
+ */
+public int calculateXP(boolean firstTry, int level) {
+    return 100 + (firstTry ? 50 : 0) + (level * 10);
+}
+```
+
+🐛 **Common mistake:** Putting Javadoc comment *after* the method — it won't be associated. Must be **immediately before** the declaration.
+
+💭 **Why this matters:** Javadoc comments become your API documentation. Run `javadoc *.java` and get professional HTML docs. This is how Java standard library docs are made!
+"""
+
+[[cases]]
+stdin = ""
+expected = "Note recorded"
+
+[validation_hints]
+python = "Add a line starting with # anywhere in your code. Then print(\"Note recorded\")"
+c = "Add a line starting with // anywhere. Then printf(\"Note recorded\\n\");"
+java = "Add a line starting with // anywhere. Then System.out.println(\"Note recorded\");"
