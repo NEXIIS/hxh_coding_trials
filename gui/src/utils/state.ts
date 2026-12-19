@@ -160,6 +160,7 @@ class Store {
       authToken: null,
       user: null,
       isAuthenticated: false,
+      showAuthModal: true,
       progress: null,
       overview: null,
       notes: [],

@@ -184,7 +184,8 @@ def print_about(user_id=None):
               f"{info['passed_count']}/{info['total_trials']} trials passed")
     print("\nLevels:")
     for lvl in overview["levels"]:
-        status = f"{lvl['trial_count']} trial(s)" if lvl["trial_count"] else "coming soon"
+        trial_count = len(lvl.get("trials", []))
+        status = f"{trial_count} trial(s)" if trial_count else "coming soon"
         print(f"  {lvl['level']:2d}. {lvl['name']} -- {status}")
     print()
 

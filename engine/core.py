@@ -340,11 +340,23 @@ def get_total_xp_db(user_id: int, lang: str) -> int:
 
 
 def get_rank_db(user_id: int) -> str:
-    """Get user rank from database."""
+    """Get user rank from database. Uses new level-aware ranking system."""
     if user_id is None:
         return "Applicant"
-    user = repos.fetchone_dict("SELECT rank FROM users WHERE id = ?", (user_id,))
-    return user["rank"] if user else "Applicant"
+    user = repos.fetchone_dict("SELECT xp, rank FROM users WHERE id = ?", (user_id,))
+    if not user:
+        return "Applicant"
+
+    # Get user's current level (use Python as primary language for rank)
+    # We need to determine level from progress - get overall progress
+    # For simplicity, use the highest level across all languages
+    max_level = 0
+    for lang in ["python", "c", "java"]:
+        progress = repos.get_trial_progress(user_id, lang)
+        level = current_level(lang, {lang: {str(k): v for k, v in progress.items()}}, user_id)
+        max_level = max(max_level, level)
+
+    return get_rank(user["xp"], max_level)
 
 
 def get_achievements_db(user_id: int, lang: str) -> list[dict]:
@@ -483,7 +495,75 @@ def get_total_xp(lang, progress=None):
     return total
 
 
-def get_rank(xp):
+def get_rank(xp, current_level=0):
+    """Get rank based on XP and current level.
+
+    Rank progression now considers both XP milestones and level completion.
+    Each level unlocks new rank tiers, providing more granular progression.
+    """
+    # Level-based rank tiers (more granular, tied to curriculum progress)
+    # Level 0 (Primer): Applicant → Initiate
+    # Level 1-2: Initiate → Trainee → Aspirant
+    # Level 3-4: Aspirant → Candidate → Examinee
+    # Level 5-6: Examinee → Examinee+ → Hunter
+    # Level 7-8: Hunter → Hunter+ → Pro Hunter
+    # Level 9-10: Pro Hunter → Pro Hunter+ → Grandmaster
+
+    if current_level >= 10:
+        # Level 10 Capstone
+        if xp >= 25000:
+            return "Grandmaster"
+        elif xp >= 18000:
+            return "Pro Hunter+"
+        else:
+            return "Pro Hunter"
+    elif current_level >= 9:
+        if xp >= 15000:
+            return "Pro Hunter"
+        elif xp >= 12000:
+            return "Hunter+"
+        else:
+            return "Hunter"
+    elif current_level >= 7:
+        if xp >= 10000:
+            return "Hunter"
+        elif xp >= 7500:
+            return "Examinee+"
+        else:
+            return "Examinee"
+    elif current_level >= 5:
+        if xp >= 5000:
+            return "Examinee"
+        elif xp >= 3500:
+            return "Candidate"
+        else:
+            return "Aspirant"
+    elif current_level >= 3:
+        if xp >= 2000:
+            return "Aspirant"
+        elif xp >= 1200:
+            return "Trainee"
+        else:
+            return "Initiate"
+    elif current_level >= 1:
+        if xp >= 600:
+            return "Initiate"
+        elif xp >= 200:
+            return "Novice"
+        else:
+            return "Applicant"
+    else:
+        # Level 0 (Primer)
+        if xp >= 400:
+            return "Initiate"
+        elif xp >= 150:
+            return "Novice"
+        else:
+            return "Applicant"
+
+
+def get_rank_legacy(xp):
+    """Legacy rank system based purely on XP (for backward compatibility)."""
     if xp >= 50000:
         return "Pro Hunter"
     elif xp >= 20000:

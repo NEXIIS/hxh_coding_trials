@@ -117,18 +117,20 @@ async function loadTrialSolution(trialNum: number, token?: string): Promise<void
       () => window.pywebview.api.get_solution_db(token, state.selectedLang, trialNum),
       { ok: false, error: 'API unavailable', lesson: '', locked: true }
     );
-    if (response.ok) {
+    // Unwrap double-wrapped DB response: {ok: true, data: {ok: true, code, lesson, locked}}
+    const data = unwrapDbResponse<{ ok: boolean; code?: string; lesson?: string; locked?: boolean; error?: string }>(response);
+    if (data?.ok) {
       store.setState({
-        editorCode: response.code || '',
-        editorLesson: response.lesson || '',
-        trialLocked: response.locked || false
+        editorCode: data.code || '',
+        editorLesson: data.lesson || '',
+        trialLocked: data.locked || false
       });
     } else {
       store.setState({
         editorCode: '',
-        editorLesson: response.lesson || '',
+        editorLesson: data?.lesson || '',
         trialLocked: true,
-        error: response.error || 'Failed to load trial'
+        error: data?.error || response.error || 'Failed to load trial'
       });
     }
   } else {

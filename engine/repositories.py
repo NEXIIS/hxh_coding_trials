@@ -445,24 +445,27 @@ def update_user_xp(user_id: int, xp_delta: int) -> int:
     return row["xp"] if row else 0
 
 
-def get_user_rank(xp: int) -> str:
-    """Calculate rank from XP."""
-    if xp >= 5000:
-        return "Pro Hunter"
-    elif xp >= 2500:
-        return "Hunter"
-    elif xp >= 500:
-        return "Examinee"
-    elif xp >= 1000:
-        return "Rookie"
-    return "Applicant"
+def get_user_rank(xp: int, current_level: int = 0) -> str:
+    """Calculate rank from XP and current level.
+
+    Uses the same level-aware ranking system as core.get_rank().
+    """
+    # Import to avoid circular dependency
+    from engine.core import get_rank
+    return get_rank(xp, current_level)
 
 
 def refresh_user_rank(user_id: int) -> str:
-    """Recalculate and update user rank from XP."""
+    """Recalculate and update user rank from XP and current level."""
     user = fetchone_dict("SELECT xp FROM users WHERE id = ?", (user_id,))
     if not user:
         return "Applicant"
-    rank = get_user_rank(user["xp"])
+
+    # Get current level (use Python as primary)
+    progress = get_trial_progress(user_id, "python")
+    from engine.core import current_level
+    level = current_level("python", {"python": {str(k): v for k, v in progress.items()}}, user_id)
+
+    rank = get_user_rank(user["xp"], level)
     update("UPDATE users SET rank = ? WHERE id = ?", (rank, user_id))
     return rank

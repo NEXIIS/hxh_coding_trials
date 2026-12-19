@@ -13,10 +13,23 @@ export function CodeEditor(): JSX.Element {
   const [selectedTrial, setSelectedTrial] = useState(store.getState().selectedTrial);
   const [selectedLang, setSelectedLang] = useState(store.getState().selectedLang);
   const [validationHint, setValidationHint] = useState<string>('');
-  const [showHint, setShowHint] = useState(false);
+  const [showLessonExpanded, setShowLessonExpanded] = useState(true);
+
+  console.log('[CodeEditor] Initial render:', {
+    lesson: store.getState().editorLesson ? 'HAS' : 'EMPTY',
+    lessonLen: store.getState().editorLesson?.length,
+    trial: store.getState().selectedTrial,
+  });
 
   useEffect(() => {
     const unsubscribe = store.subscribe(state => {
+      console.log('[CodeEditor] Store update:', {
+        hasLesson: !!state.editorLesson,
+        lessonLen: state.editorLesson?.length,
+        trial: state.selectedTrial,
+        locked: state.trialLocked,
+        codeLen: state.editorCode?.length
+      });
       setCode(state.editorCode);
       setLesson(state.editorLesson);
       setLocked(state.trialLocked);
@@ -25,6 +38,11 @@ export function CodeEditor(): JSX.Element {
     });
     return unsubscribe;
   }, []);
+
+  // Reset lesson expanded state when trial changes
+  useEffect(() => {
+    setShowLessonExpanded(true);
+  }, [selectedTrial]);
 
   // Fetch validation hint when trial or language changes
   const fetchValidationHint = useCallback(async () => {
@@ -111,22 +129,19 @@ export function CodeEditor(): JSX.Element {
       </header>
 
       {lesson && (
-        <div id="lesson-box">
+        <div id="lesson-box" className={showLessonExpanded ? '' : 'collapsed'}>
           <div id="lesson-header">
             <span id="lesson-label">LESSON</span>
-            <button id="lesson-toggle" onClick={() => {
-              const box = document.getElementById('lesson-box');
-              box?.classList.toggle('collapsed');
-            }}>
-              Hide Lesson
+            <button id="lesson-toggle" onClick={() => setShowLessonExpanded(!showLessonExpanded)}>
+              {showLessonExpanded ? 'Hide Lesson' : 'Show Lesson'}
             </button>
           </div>
           <pre id="lesson-text">{lesson}</pre>
         </div>
       )}
 
-      {validationHint && !showHint && (
-        <div id="validation-hint" style={{
+      {validationHint && (
+        <details id="validation-hint" style={{
           background: 'var(--panel)',
           border: `1px solid ${typeColor}40`,
           borderLeft: `4px solid ${typeColor}`,
@@ -135,56 +150,21 @@ export function CodeEditor(): JSX.Element {
           marginBottom: '16px',
           fontSize: '13px',
           color: 'var(--text)',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px'
         }}>
-          <span style={{ color: typeColor, fontWeight: 'bold' }}>💡 HINT:</span>
-          <span>{validationHint}</span>
-          <button
-            onClick={() => setShowHint(true)}
-            style={{
-              marginLeft: 'auto',
-              background: 'none',
-              border: 'none',
-              color: 'var(--muted)',
-              cursor: 'pointer',
-              fontSize: '12px'
-            }}
-          >
-            Show Lesson Reference
-          </button>
-        </div>
-      )}
-
-      {showHint && lesson && (
-        <div id="lesson-reference" style={{
-          background: 'var(--bg)',
-          border: `1px solid ${typeColor}20`,
-          borderRadius: '4px',
-          padding: '12px 16px',
-          marginBottom: '16px',
-          fontSize: '13px',
-          color: 'var(--muted)',
-          fontFamily: 'var(--font-mono)',
-          whiteSpace: 'pre-wrap'
-        }}>
-          {lesson}
-          <button
-            onClick={() => setShowHint(false)}
-            style={{
-              marginTop: '12px',
-              background: 'none',
-              border: 'none',
-              color: typeColor,
-              cursor: 'pointer',
-              fontSize: '12px',
-              fontWeight: 'bold'
-            }}
-          >
-            Hide Lesson Reference
-          </button>
-        </div>
+          <summary style={{
+            cursor: 'pointer',
+            color: typeColor,
+            fontWeight: 'bold',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px'
+          }}>
+            💡 Hint
+          </summary>
+          <div style={{ marginTop: '8px', lineHeight: '1.6' }}>
+            {validationHint}
+          </div>
+        </details>
       )}
 
       <textarea
@@ -272,6 +252,26 @@ async function refreshProgress(token?: string) {
   }
   if (progress) {
     store.setState({ progress });
+  }
+
+  // Also refresh overview (progress overview with levels)
+  if (token) {
+    const overviewRes = await callApi(
+      () => window.pywebview.api.get_overview_db(token),
+      { ok: false, error: 'API unavailable' }
+    );
+    const overview = unwrapDbResponse(overviewRes)?.overview ?? null;
+    if (overview) {
+      store.setState({ overview });
+    }
+  } else {
+    const overview = await callApi(
+      () => window.pywebview.api.get_overview(),
+      null
+    );
+    if (overview) {
+      store.setState({ overview });
+    }
   }
 
   // Also refresh user profile (XP, rank, streak) if authenticated

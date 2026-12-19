@@ -1,0 +1,16 @@
+🎯 **What you're learning:** How to display text on screen — the most fundamental programming skill.
+
+💡 **The concept:** `print("...")` tells Python: "show this text to the user." Everything between the double quotes appears exactly as written.
+
+🔑 **Key syntax:**
+- `print(` ... `)` — the function name and parentheses
+- `"..."` — double quotes mark the start and end of text (called a "string")
+- No quotes around variable names or numbers, only around literal text
+
+✅ **Correct:** `print("HUNTER LICENSE ISSUED")`
+❌ **Wrong:** `print(HUNTER LICENSE ISSUED)` — missing quotes = Python thinks these are variable names
+❌ **Wrong:** `print('HUNTER LICENSE ISSUED')` — single quotes work but double quotes are the standard
+
+🐛 **Common mistake:** Forgetting the closing quote. Python will give a `SyntaxError: unterminated string literal`.
+
+💭 **Why this matters:** Every program needs to communicate with users. `print()` is how your code speaks.
