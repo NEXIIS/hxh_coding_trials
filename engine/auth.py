@@ -8,6 +8,7 @@ import os
 import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 
 import bcrypt
 import jwt
@@ -64,7 +65,7 @@ def verify_password(password: str, password_hash: str) -> bool:
     """Verify password against bcrypt hash."""
     try:
         return bcrypt.checkpw(password.encode("utf-8"), password_hash.encode("utf-8"))
-    except (bcrypt.BCryptError, ValueError, TypeError):
+    except (ValueError, TypeError):
         return False
 
 
@@ -144,7 +145,7 @@ def load_cli_session() -> str | None:
     """Load session token from CLI session file."""
     if SESSION_FILE.exists():
         try:
-            data = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
+            data: dict[str, Any] = json.loads(SESSION_FILE.read_text(encoding="utf-8"))
             return data.get("token")
         except (json.JSONDecodeError, OSError):
             return None

@@ -29,7 +29,7 @@ def get_trial_progress(user_id: int, lang: str) -> dict[int, dict[str, Any]]:
         (user_id, lang)
     )
     return {
-        row["trial_num"]: {
+        int(row["trial_num"]): {
             "passed": bool(row["passed"]),
             "attempts": row["attempts"],
             "first_passed_at": row["first_passed_at"],

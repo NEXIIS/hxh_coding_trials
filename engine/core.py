@@ -284,8 +284,7 @@ def mark_passed_db(user_id: int | None, lang: str, trial_num: int) -> tuple[bool
 
     # Check if already passed
     progress = repos.get_trial_progress(user_id, lang)
-    key = str(trial_num)
-    existing = progress.get(key)
+    existing = progress.get(trial_num)
     is_first_pass = not existing or not existing.get("passed", False)
 
     if not is_first_pass:
@@ -301,8 +300,8 @@ def mark_passed_db(user_id: int | None, lang: str, trial_num: int) -> tuple[bool
         return False, 0, False
 
     # Check for level up
-    new_level = current_level(lang, {lang: {str(k): v for k, v in result["progress"].items()}})
-    old_level = current_level(lang, {lang: {str(k): v for k, v in progress.items()}})
+    new_level = current_level(lang, {lang: {k: v for k, v in result["progress"].items()}})
+    old_level = current_level(lang, {lang: {k: v for k, v in progress.items()}})
     leveled_up = new_level > old_level
 
     return True, result["xp_gained"], leveled_up
@@ -320,13 +319,14 @@ def record_attempt_db(user_id: int | None, lang: str, trial_num: int, passed: bo
     if passed:
         # mark_passed_db already recorded the attempt; don't double-count
         progress = repos.get_trial_progress(user_id, lang)
-        return progress.get(trial_num, {}).get("attempts", 1)
+        trial_data: dict[str, Any] = progress.get(trial_num, {})
+        return int(trial_data.get("attempts", 1))
 
     # Only record failed attempts here
     repos.record_trial_attempt(user_id, lang, trial_num)
 
     progress = repos.get_trial_progress(user_id, lang)
-    attempts_val: int = progress.get(trial_num, {}).get("attempts", 1)  # type: ignore[return-value]
+    attempts_val: int = progress.get(trial_num, {}).get("attempts", 1)
     return attempts_val
 
 
@@ -352,7 +352,7 @@ def get_rank_db(user_id: int) -> str:
     max_level = 0
     for lang in ["python", "c", "java"]:
         progress = repos.get_trial_progress(user_id, lang)
-        level = current_level(lang, {lang: {str(k): v for k, v in progress.items()}}, user_id)
+        level = current_level(lang, {lang: {k: v for k, v in progress.items()}}, user_id)
         max_level = max(max_level, level)
 
     return get_rank(user["xp"], max_level)
@@ -443,7 +443,7 @@ def show_progress_db(user_id: int) -> None:
 
         # Show Level 0 primer progress if not complete
         if level0_total > 0:
-            level0_passed = sum(1 for t in level0_trials if progress.get(t, {}).get("passed") or progress.get(str(t), {}).get("passed"))
+            level0_passed = sum(1 for t in level0_trials if progress.get(t, {}).get("passed"))
             if level0_passed < level0_total:
                 primer_bar_len = 15
                 primer_filled = int(primer_bar_len * level0_passed / level0_total) if level0_total else 0
@@ -494,7 +494,7 @@ def get_total_xp(lang, progress=None):
     return total
 
 
-def get_rank(xp, current_level=0):
+def get_rank(xp: int, current_level: int = 0) -> str:
     """Get rank based on XP and current level.
 
     Rank progression now considers both XP milestones and level completion.
