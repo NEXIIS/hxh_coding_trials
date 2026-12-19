@@ -14,6 +14,7 @@ import jwt
 
 from .db import delete, fetchall_dict, fetchone_dict, get_connection, insert, update
 
+
 # JWT Configuration
 # In production, HXH_JWT_SECRET MUST be set. In dev, generate and persist a random secret.
 def _get_jwt_secret() -> str:

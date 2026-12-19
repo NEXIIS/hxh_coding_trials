@@ -7,8 +7,7 @@
 def find_largest(nums):
     largest = nums[0]
     for x in nums:
-        if x > largest:
-            largest = x
+        largest = max(largest, x)
     return largest
 
 nums = []

@@ -8,6 +8,7 @@ from typing import Any
 
 from .db import delete, fetchall_dict, fetchone_dict, get_connection, insert, update
 
+
 # Lazy imports to avoid circular dependency
 def _get_core():
     from .core import LEVELS, TRIALS, current_level, ordered_trial_sequence
@@ -258,7 +259,7 @@ def submit_project_attempt(
     hints_revealed: list, feedback: dict, time_spent: int = 0
 ) -> dict:
     """Record a project submission attempt."""
-    now = datetime.now(timezone.utc).isoformat()
+    datetime.now(timezone.utc).isoformat()
 
     # Insert submission record
     insert(
@@ -287,7 +288,7 @@ def submit_project_attempt(
     # If passed, award XP and check achievements
     if passed:
         xp_gained = 500  # Capstone completion bonus
-        new_xp = update_user_xp(user_id, xp_gained)
+        update_user_xp(user_id, xp_gained)
         update_streak(user_id)
 
         # Achievement

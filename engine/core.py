@@ -300,10 +300,9 @@ def mark_passed_db(user_id: int | None, lang: str, trial_num: int) -> tuple[bool
     if not result["ok"]:
         return False, 0, False
 
-    # Check for level up (lazy import to avoid circular dependency)
-    from .core import LEVELS, current_level as current_level_fn
-    new_level = current_level_fn(lang, {lang: {str(k): v for k, v in result["progress"].items()}})
-    old_level = current_level_fn(lang, {lang: {str(k): v for k, v in progress.items()}})
+    # Check for level up
+    new_level = current_level(lang, {lang: {str(k): v for k, v in result["progress"].items()}})
+    old_level = current_level(lang, {lang: {str(k): v for k, v in progress.items()}})
     leveled_up = new_level > old_level
 
     return True, result["xp_gained"], leveled_up
