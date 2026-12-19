@@ -85,6 +85,14 @@ python3 gui/main.py
 ### Teach, Then Test
 Every trial leads with a **lesson** — concept explanation, syntax breakdown, correct/incorrect examples, common mistakes table, and "why this matters" motivation — before the challenge. Per-language: pick C and you get C's real syntax, not a generic explanation.
 
+**Lesson display:** The lesson shows by default (expanded). A collapsible "💡 Hint" section is available separately for when you're stuck.
+
+### Personalized Documentation
+The About panel includes **language-specific documentation** that unlocks progressively with your level:
+- Switch between Python, C, and Java docs with one click
+- Content unlocks as you advance (Level 0 → Level 10)
+- Covers printing, variables, input, conditionals, loops, functions, arrays/lists, strings, and capstone topics
+
 ### Function Enforcement (Level 6+)
 Correct output alone isn't enough — you must actually define and call a function:
 - **Python:** AST-based check (reliable)

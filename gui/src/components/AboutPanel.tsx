@@ -150,7 +150,16 @@ export function AboutPanel(): JSX.Element {
           <ul style={{ marginBottom: '12px', paddingLeft: '20px', color: 'var(--muted)' }}>
             <li><strong>Trials:</strong> Small coding challenges with automated verification</li>
             <li><strong>Locking System:</strong> Trials unlock in sequence (not by number) \u2014 complete prerequisites first</li>
-            <li><strong>XP & Ranks:</strong> Earn XP for passing trials. Ranks: Applicant \u2192 Rookie \u2192 Examinee \u2192 Apprentice \u2192 Hunter \u2192 Pro Hunter</li>
+            <li><strong>XP & Ranks:</strong> Earn XP for passing trials. Ranks are now <strong>level-aware</strong> \u2014 progression tied to both XP milestones and curriculum level:
+              <ul style={{ marginTop: '8px', paddingLeft: '20px', color: 'var(--muted)', fontSize: '12px' }}>
+                <li>Level 0: Applicant \u2192 Novice \u2192 Initiate</li>
+                <li>Levels 1-2: Initiate \u2192 Trainee \u2192 Aspirant</li>
+                <li>Levels 3-4: Aspirant \u2192 Candidate \u2192 Examinee</li>
+                <li>Levels 5-6: Examinee \u2192 Examinee+ \u2192 Hunter</li>
+                <li>Levels 7-8: Hunter \u2192 Hunter+ \u2192 Pro Hunter</li>
+                <li>Levels 9-10: Pro Hunter \u2192 Pro Hunter+ \u2192 Grandmaster</li>
+              </ul>
+            </li>
             <li><strong>Streaks:</strong> Daily coding streaks grant bonus XP</li>
             <li><strong>Achievements:</strong> Unlock for milestones (first trial, level completion, perfect runs, etc.)</li>
           </ul>
