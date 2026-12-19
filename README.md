@@ -1,6 +1,42 @@
 # HxH Coding Trials
 
-A structured, narrative-driven curriculum for learning programming fundamentals through the Hunter × Hunter universe. Progress through 10 levels (27 trials) across Python, C, and Java — each trial unlocks only after passing the previous one, per language.
+![HxH Coding Trials](https://img.shields.io/badge/level-10%20levels%20%2B%20primer-blue) ![Trials](https://img.shields.io/badge/trials-27-green) ![Languages](https://img.shields.io/badge/languages-Python%20%7C%20C%20%7C%20Java-orange) ![License](https://img.shields.io/badge/license-MIT-yellow)
+
+> **"The Hunter Exam doesn't test what you know. It tests who you are."** — *Isaac Netero*
+
+A **gamified, narrative-driven programming curriculum** inspired by *Hunter × Hunter*. Learn Python, C, and Java by progressing through the **Hunter Exam** — 27 trials across 10 levels (plus Level 0 Primer for absolute beginners).
+
+### What Makes This Different
+
+| Feature | Description |
+|---------|-------------|
+| 🎮 **Gamified Progression** | Earn XP, climb ranks (Applicant → Grandmaster), maintain daily streaks, unlock achievements |
+| 🔒 **True Sequential Locking** | Trial N+1 only unlocks after Trial N passes *in the same language* — enforced in the engine, not just UI |
+| 📚 **Lesson-First Design** | Every trial teaches the concept *before* the challenge: explanation, syntax, examples, common mistakes, "why this matters" |
+| 🌐 **Three Real Languages** | Python, C, and Java — each with authentic syntax, not pseudo-code. Switch tracks anytime; progress is per-language |
+| 📖 **Personalized Documentation** | Language-specific reference that unlocks progressively with your level (Level 0 → 10) |
+| ⚙️ **Function Enforcement** | Level 6+ trials require actual function definition + calls (AST for Python, heuristic for C/Java) |
+| 🖥️ **Dual Interface** | Terminal CLI (`checker.py`) **or** Cross-platform Desktop GUI (React + pywebview) |
+| 💾 **Persistent Progress** | File-based (`progress.json`) or database-backed with auth for multi-device sync |
+| 🧪 **Property-Based Testing** | 116 tests including property-based verification of trial logic across all languages |
+
+### The Curriculum at a Glance
+
+| Level | Theme | Trials | Key Concepts |
+|-------|-------|--------|--------------|
+| **0** | **Primer (Zero-Experience)** | **100–104** | Output, variables, input, debugging, comments |
+| **1** | Output | 1 | `print`/`printf`/`System.out.println` |
+| **2** | Variables & Arithmetic | 2 | Assignment, operators, types |
+| **3** | Input | 3 | Reading stdin, parsing numbers |
+| **4** | Conditionals | 4–5 | `if/else`, `elif`/`else if`, comparison |
+| **5** | Loops | 6, 20–22 | `for`/`while`, nested, `continue`, patterns |
+| **6** | Functions | 7–9 | **Enforced**: define + call functions |
+| **7** | Arrays & Lists | 10–12 | Dynamic arrays, indexing, algorithms |
+| **8** | Strings | 13–15 | Length, equality, char counting |
+| **9** | Mixed Review | 16–18 | Synthesis of prior concepts |
+| **10** | Capstone | 19 | Final exam: process applicants, tally results |
+
+**Total: 27 trials (5 primer + 22 main) × 3 languages = 81 unique solutions to write**
 
 ## Quick Start
 
