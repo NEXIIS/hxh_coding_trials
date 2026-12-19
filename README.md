@@ -213,6 +213,35 @@ Notable cross-language findings documented in `docs/*-reference-notes.md`:
 
 ---
 
+## Features Now Working
+
+| Feature | Status |
+|---------|--------|
+| **Dual Interface** | CLI (`checker.py`) + Desktop GUI (React + pywebview) |
+| **Gamified Progression** | XP, level-aware ranks (11 tiers), daily streaks, achievements |
+| **True Sequential Locking** | Per-language, enforced in engine |
+| **Lesson-First Design** | Lessons expanded by default, optional collapsible hints |
+| **Personalized Documentation** | Language switcher, unlocks progressively (Level 0 → 10) |
+| **Function Enforcement** | Level 6+ requires actual function definition + call |
+| **Cross-Language Support** | Python, C, Java — 81 unique solutions (27 × 3) |
+| **Persistent Progress** | File-based (`progress.json`) or DB-backed with auth |
+| **Property-Based Testing** | 116 tests verify trial logic across all languages |
+
+---
+
+## Optional Future Enhancements
+
+*Not currently planned, but possible extensions:*
+
+- **More achievement types** — e.g., "Night Owl" (code after midnight), "Weekend Warrior"
+- **Project system expansion** — Full capstone projects at Level 6+ (not just trials)
+- **Multi-user leaderboard** — Global/local rankings with opt-in
+- **Web export of progress** — Shareable profile page or JSON export
+- **Additional language tracks** — Rust, Go, JavaScript, TypeScript
+- **AI-assisted hints** — Optional LLM-powered hint generation (privacy-first, local)
+
+---
+
 ## License
 
 MIT — use freely for learning, teaching, or forking into your own curriculum.
